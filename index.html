@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Stadium Assistant</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/venue.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <!-- Welcome / Venue Selection Overlay (injected by venue.js) -->
+  <div id="welcome-overlay"></div>
+
+  <!-- Notification Banner -->
+  <div id="notification-banner" class="notification-banner hidden">
+    <i class="fa fa-bell"></i>
+    <span id="notification-text"></span>
+    <button onclick="dismissNotification()"><i class="fa fa-times"></i></button>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="fa fa-shield-halved"></i>
+        <span>StadiumAI</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="nav-item active" data-page="dashboard" onclick="navigate('dashboard', this)">
+        <i class="fa fa-gauge-high"></i><span>Dashboard</span>
+      </a></li>
+      <li><a href="#" class="nav-item" data-page="heatmap" onclick="navigate('heatmap', this)">
+        <i class="fa fa-map-location-dot"></i><span>Crowd Heatmap</span>
+      </a></li>
+      <li><a href="#" class="nav-item" data-page="queue" onclick="navigate('queue', this)">
+        <i class="fa fa-clock"></i><span>Queue Predictor</span>
+      </a></li>
+      <li><a href="#" class="nav-item" data-page="navigation" onclick="navigate('navigation', this)">
+        <i class="fa fa-route"></i><span>Navigation</span>
+      </a></li>
+      <li><a href="#" class="nav-item" data-page="assistant" onclick="navigate('assistant', this)">
+        <i class="fa fa-robot"></i><span>AI Assistant</span>
+      </a></li>
+      <li><a href="#" class="nav-item" data-page="rewards" onclick="navigate('rewards', this)">
+        <i class="fa fa-trophy"></i><span>Rewards</span>
+      </a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="match-status">
+        <span class="live-dot"></span>
+        <span id="topbar-live-label">Match Live</span>
+      </div>
+      <div id="sidebar-venue-name" style="font-size:11px;color:var(--text-muted);margin-top:6px;padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content" id="main-content">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+        <h1 id="page-title">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="match-info" id="topbar-match-info">
+          <i class="fa fa-futbol"></i>
+          <span>City FC vs United FC</span>
+          <span class="score-badge">2 - 1</span>
+        </div>
+        <!-- Venue Switcher -->
+        <div class="venue-switcher" id="venue-switcher">
+          <button class="venue-switcher-btn" id="venue-switcher-btn" onclick="toggleVenueDropdown()">
+            <i class="fa fa-location-dot"></i>
+            <span id="topbar-venue-pill">Select Venue</span>
+            <i class="fa fa-chevron-down chevron"></i>
+          </button>
+          <div class="venue-dropdown-menu hidden" id="venue-dropdown-menu">
+            <div class="venue-dropdown-header">Switch Venue</div>
+            <!-- populated by venue.js -->
+          </div>
+        </div>
+        <div class="crowd-level-badge" id="global-crowd-badge">
+          <i class="fa fa-users"></i>
+          <span id="global-crowd-text">Moderate</span>
+        </div>
+        <div class="time-display" id="time-display"></div>
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <div class="page active" id="page-dashboard"></div>
+    <div class="page" id="page-heatmap"></div>
+    <div class="page" id="page-queue"></div>
+    <div class="page" id="page-navigation"></div>
+    <div class="page" id="page-assistant"></div>
+    <div class="page" id="page-rewards"></div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/venue.js"></script>
+  <script src="js/heatmap.js"></script>
+  <script src="js/queue.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/assistant.js"></script>
+  <script src="js/rewards.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

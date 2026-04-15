@@ -1,0 +1,471 @@
+/* ============================================
+   Venue Onboarding Flow — 3-Step UI
+   ============================================ */
+
+/* ── Full-screen onboarding shell ── */
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-primary);
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+.onboarding-overlay.hiding {
+  animation: overlayOut 0.45s ease forwards;
+  pointer-events: none;
+}
+@keyframes overlayOut {
+  to { opacity: 0; transform: scale(1.02); }
+}
+
+/* ── Step container ── */
+.onboarding-step {
+  width: 100%;
+  max-width: 760px;
+  animation: stepIn 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+@keyframes stepIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.onboarding-step.step-out {
+  animation: stepOut 0.25s ease forwards;
+}
+@keyframes stepOut {
+  to { opacity: 0; transform: translateX(-30px); }
+}
+
+/* ── Branding header ── */
+.ob-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+  justify-content: center;
+}
+.ob-brand-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: white;
+}
+.ob-brand-name { font-size: 20px; font-weight: 800; color: var(--text-primary); }
+.ob-brand-sub  { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+
+/* ── Step progress indicator ── */
+.ob-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 28px;
+}
+.ob-step-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  border: 2px solid var(--border-light);
+  color: var(--text-muted);
+  background: var(--bg-card);
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
+}
+.ob-step-dot.active {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  background: rgba(6,182,212,0.1);
+  box-shadow: 0 0 0 4px rgba(6,182,212,0.15);
+}
+.ob-step-dot.done {
+  border-color: var(--accent-green);
+  background: var(--accent-green);
+  color: white;
+}
+.ob-step-line {
+  width: 60px; height: 2px;
+  background: var(--border-light);
+  transition: background 0.3s ease;
+}
+.ob-step-line.done { background: var(--accent-green); }
+.ob-step-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 4px;
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.ob-step-dot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+/* ── Heading block ── */
+.ob-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.ob-title {
+  font-size: 28px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--text-primary) 40%, var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+}
+.ob-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ── Sport selection cards ── */
+.sport-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.sport-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+.sport-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+}
+.sport-card.selected {
+  transform: translateY(-4px);
+}
+.sport-card-emoji {
+  font-size: 36px;
+  display: block;
+  margin-bottom: 10px;
+  line-height: 1;
+}
+.sport-card-label {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.sport-card-desc {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+.sport-card-check {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: white;
+}
+.sport-card.selected .sport-card-check { display: flex; }
+
+/* ── Stadium selection cards ── */
+.stadium-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.stadium-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+.stadium-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.stadium-card.selected { transform: translateY(-3px); }
+
+.stadium-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.stadium-card-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  flex: 1;
+  padding-right: 8px;
+}
+.stadium-card-capacity {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.stadium-card.selected .stadium-card-capacity { display: none; }
+.stadium-card-check {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: white;
+}
+.stadium-card.selected .stadium-card-check { display: flex; }
+
+.stadium-card-city {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.stadium-card-event {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.stadium-card-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.stadium-card-signature {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 10px;
+  margin-top: 8px;
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* ── Back button ── */
+.ob-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 6px 0;
+  margin-bottom: 16px;
+  transition: color 0.2s;
+}
+.ob-back-btn:hover { color: var(--text-primary); }
+
+/* ── Primary CTA button ── */
+.ob-continue-btn {
+  width: 100%;
+  padding: 15px;
+  border-radius: var(--radius);
+  border: none;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  color: white;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.ob-continue-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(6,182,212,0.35);
+}
+.ob-continue-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ── Selected sport badge (shown on step 2) ── */
+.ob-sport-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  border: 1px solid;
+}
+
+/* ── Venue switcher in topbar ── */
+.venue-switcher { position: relative; }
+.venue-switcher-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.venue-switcher-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.venue-switcher-btn i.chevron { font-size: 10px; color: var(--text-muted); transition: transform 0.2s; }
+.venue-switcher-btn.open i.chevron { transform: rotate(180deg); }
+
+.venue-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  min-width: 280px;
+  max-height: 480px;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+  z-index: 200;
+  animation: dropIn 0.2s ease;
+}
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.venue-dropdown-menu.hidden { display: none; }
+
+.venue-dropdown-header {
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--bg-secondary);
+}
+.venue-dropdown-sport-header {
+  padding: 8px 14px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  background: var(--bg-secondary);
+}
+.venue-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-bottom: 1px solid var(--border);
+}
+.venue-dropdown-item:last-of-type { border-bottom: none; }
+.venue-dropdown-item:hover { background: var(--bg-card); }
+.venue-dropdown-item.active { background: rgba(6,182,212,0.06); }
+.venue-dropdown-emoji { font-size: 18px; flex-shrink: 0; }
+.venue-dropdown-info { flex: 1; }
+.venue-dropdown-name { font-size: 13px; font-weight: 600; }
+.venue-dropdown-sub  { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+.venue-dropdown-active-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  flex-shrink: 0;
+}
+.venue-dropdown-reset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-top: 1px solid var(--border);
+  transition: color 0.15s;
+}
+.venue-dropdown-reset:hover { color: var(--accent-cyan); }
+
+/* ── Venue banner on dashboard ── */
+.venue-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-radius: var(--radius);
+  border: 1px solid;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.venue-banner-left { display: flex; align-items: center; gap: 14px; }
+.venue-banner-emoji { font-size: 32px; }
+.venue-banner-name  { font-size: 17px; font-weight: 700; }
+.venue-banner-event { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.venue-banner-mode  {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .sport-grid   { grid-template-columns: repeat(2, 1fr); }
+  .stadium-grid { grid-template-columns: 1fr; }
+  .ob-title     { font-size: 22px; }
+  .venue-switcher-btn span { display: none; }
+}
+@media (max-width: 420px) {
+  .sport-grid { grid-template-columns: 1fr 1fr; }
+  .ob-step-line { width: 32px; }
+}
