@@ -4,29 +4,1755 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Stadium Assistant</title>
-  <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/venue.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+/* ============================================
+   Smart Stadium Assistant - Main Styles
+   ============================================ */
+
+:root {
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #111827;
+  --bg-card: #1a2235;
+  --bg-card-hover: #1e2a40;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-green: #10b981;
+  --accent-yellow: #f59e0b;
+  --accent-red: #ef4444;
+  --accent-purple: #8b5cf6;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border: #1e293b;
+  --border-light: #2d3748;
+  --crowd-high: #ef4444;
+  --crowd-medium: #f59e0b;
+  --crowd-low: #10b981;
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 70px;
+  --topbar-height: 64px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --transition: 0.25s ease;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+
+/* ============================================
+   NOTIFICATION BANNER
+   ============================================ */
+.notification-banner {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: linear-gradient(90deg, #ef4444, #dc2626);
+  color: white;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  animation: slideDown 0.3s ease;
+}
+.notification-banner.hidden { display: none; }
+.notification-banner button {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 8px;
+}
+@keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+
+/* ============================================
+   SIDEBAR
+   ============================================ */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  transition: width var(--transition);
+  overflow: hidden;
+}
+
+.sidebar.collapsed { width: var(--sidebar-collapsed); }
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--border);
+  min-height: var(--topbar-height);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  white-space: nowrap;
+}
+.logo i { font-size: 22px; flex-shrink: 0; }
+.sidebar.collapsed .logo span { display: none; }
+
+.sidebar-toggle {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition), background var(--transition);
+}
+.sidebar-toggle:hover { color: var(--text-primary); background: var(--border); }
+
+.nav-links {
+  list-style: none;
+  padding: 12px 8px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nav-links li { margin-bottom: 4px; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.nav-item i { font-size: 16px; flex-shrink: 0; width: 20px; text-align: center; }
+.nav-item:hover { color: var(--text-primary); background: var(--bg-card); }
+.nav-item.active { color: var(--accent-cyan); background: rgba(6,182,212,0.1); }
+.sidebar.collapsed .nav-item span { display: none; }
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+.match-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--accent-green);
+  white-space: nowrap;
+}
+.sidebar.collapsed .match-status span { display: none; }
+.live-dot {
+  width: 8px; height: 8px;
+  background: var(--accent-green);
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+  flex-shrink: 0;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.3); }
+}
+
+/* ============================================
+   MAIN CONTENT
+   ============================================ */
+.main-content {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: margin-left var(--transition);
+}
+.main-content.expanded { margin-left: var(--sidebar-collapsed); }
+
+/* ============================================
+   TOPBAR
+   ============================================ */
+.topbar {
+  height: var(--topbar-height);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-left h1 { font-size: 20px; font-weight: 600; }
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.match-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border-light);
+}
+.match-info i { color: var(--accent-green); }
+.score-badge {
+  background: var(--accent-blue);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.crowd-level-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(245,158,11,0.15);
+  color: var(--accent-yellow);
+  border: 1px solid rgba(245,158,11,0.3);
+}
+
+.time-display {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================
+   PAGES
+   ============================================ */
+.page { display: none; padding: 24px; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ============================================
+   CARDS
+   ============================================ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.card:hover { border-color: var(--border-light); box-shadow: var(--shadow); }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title i { color: var(--accent-cyan); }
+
+/* ============================================
+   GRID LAYOUTS
+   ============================================ */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+/* ============================================
+   STAT CARDS
+   ============================================ */
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: all var(--transition);
+}
+.stat-card:hover { border-color: var(--border-light); transform: translateY(-2px); box-shadow: var(--shadow); }
+.stat-icon {
+  width: 48px; height: 48px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.stat-info { flex: 1; }
+.stat-value { font-size: 24px; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.stat-change { font-size: 11px; margin-top: 4px; }
+.stat-change.up { color: var(--accent-red); }
+.stat-change.down { color: var(--accent-green); }
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition);
+  text-decoration: none;
+}
+.btn-primary { background: var(--accent-blue); color: white; }
+.btn-primary:hover { background: #2563eb; transform: translateY(-1px); }
+.btn-cyan { background: var(--accent-cyan); color: var(--bg-primary); }
+.btn-cyan:hover { background: #0891b2; }
+.btn-danger { background: var(--accent-red); color: white; }
+.btn-danger:hover { background: #dc2626; }
+.btn-success { background: var(--accent-green); color: white; }
+.btn-success:hover { background: #059669; }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+.btn-outline:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-lg { padding: 12px 24px; font-size: 15px; }
+
+/* ============================================
+   CROWD LEVEL INDICATORS
+   ============================================ */
+.crowd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.crowd-high { background: rgba(239,68,68,0.15); color: var(--crowd-high); border: 1px solid rgba(239,68,68,0.3); }
+.crowd-medium { background: rgba(245,158,11,0.15); color: var(--crowd-medium); border: 1px solid rgba(245,158,11,0.3); }
+.crowd-low { background: rgba(16,185,129,0.15); color: var(--crowd-low); border: 1px solid rgba(16,185,129,0.3); }
+
+/* ============================================
+   PROGRESS BARS
+   ============================================ */
+.progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+.progress-high { background: linear-gradient(90deg, #ef4444, #dc2626); }
+.progress-medium { background: linear-gradient(90deg, #f59e0b, #d97706); }
+.progress-low { background: linear-gradient(90deg, #10b981, #059669); }
+
+/* ============================================
+   SECTION HEADERS
+   ============================================ */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title i { color: var(--accent-cyan); }
+
+/* ============================================
+   ALERTS
+   ============================================ */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.alert-danger { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+.alert-warning { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; }
+.alert-success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+.alert-info { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+.alert i { margin-top: 1px; flex-shrink: 0; }
+
+/* ============================================
+   TAGS
+   ============================================ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag-blue { background: rgba(59,130,246,0.15); color: var(--accent-blue); }
+.tag-green { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+.tag-purple { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); width: var(--sidebar-width) !important; }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .main-content { margin-left: 0 !important; }
+  .mobile-menu-btn { display: block; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .topbar { padding: 0 16px; }
+  .match-info { display: none; }
+  .page { padding: 16px; }
+}
+
+/* ============================================
+   UTILITY
+   ============================================ */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mt-20 { margin-top: 20px; }
+.mb-16 { margin-bottom: 16px; }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 11px; }
+.text-muted { color: var(--text-secondary); }
+.text-green { color: var(--accent-green); }
+.text-red { color: var(--accent-red); }
+.text-yellow { color: var(--accent-yellow); }
+.text-cyan { color: var(--accent-cyan); }
+.text-blue { color: var(--accent-blue); }
+.font-bold { font-weight: 700; }
+.w-full { width: 100%; }
+.hidden { display: none !important; }
+.rounded { border-radius: var(--radius-sm); }
+.overlay-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 90;
+  display: none;
+}
+.overlay-backdrop.active { display: block; }
+
+/* ============================================
+   Heatmap Page Styles
+   ============================================ */
+
+.stadium-container {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  padding: 20px;
+}
+
+.stadium-svg-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* Stadium SVG zones */
+.zone-overlay {
+  position: absolute;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  animation: breathe 3s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+.zone-high {
+  background: radial-gradient(circle, rgba(239,68,68,0.7), rgba(239,68,68,0.2));
+  border: 2px solid rgba(239,68,68,0.6);
+  box-shadow: 0 0 20px rgba(239,68,68,0.4);
+}
+.zone-medium {
+  background: radial-gradient(circle, rgba(245,158,11,0.7), rgba(245,158,11,0.2));
+  border: 2px solid rgba(245,158,11,0.6);
+  box-shadow: 0 0 20px rgba(245,158,11,0.4);
+}
+.zone-low {
+  background: radial-gradient(circle, rgba(16,185,129,0.7), rgba(16,185,129,0.2));
+  border: 2px solid rgba(16,185,129,0.6);
+  box-shadow: 0 0 20px rgba(16,185,129,0.4);
+}
+
+.zone-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  color: white;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  padding: 4px;
+  pointer-events: none;
+}
+
+/* Zone tooltip */
+.zone-tooltip {
+  position: absolute;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 12px;
+  z-index: 10;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+.zone-tooltip::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom: none;
+  border-top-color: var(--border-light);
+}
+
+/* Heatmap legend */
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.legend-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+}
+
+/* Match Day Rush Mode */
+.rush-mode-active .zone-high {
+  animation: rushPulse 0.8s ease-in-out infinite;
+}
+@keyframes rushPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(239,68,68,0.4); }
+  50% { box-shadow: 0 0 40px rgba(239,68,68,0.8); }
+}
+
+/* Zone detail panel */
+.zone-detail-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.zone-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.zone-list-item:last-child { border-bottom: none; }
+.zone-list-left { display: flex; align-items: center; gap: 12px; }
+.zone-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.zone-name { font-size: 14px; font-weight: 600; }
+.zone-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.zone-capacity {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: right;
+}
+.zone-capacity strong { display: block; font-size: 16px; color: var(--text-primary); }
+
+/* Prediction bar */
+.prediction-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.prediction-time { font-size: 12px; color: var(--text-secondary); width: 60px; flex-shrink: 0; }
+.prediction-bar-wrap { flex: 1; }
+.prediction-label { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+
+/* ============================================
+   AI Assistant Chat Styles
+   ============================================ */
+
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--topbar-height) - 48px);
+  max-height: 700px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-secondary);
+}
+
+.ai-avatar {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.ai-info { flex: 1; }
+.ai-name { font-size: 15px; font-weight: 600; }
+.ai-status {
+  font-size: 12px;
+  color: var(--accent-green);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ai-status::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--accent-green);
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Message bubbles */
+.message {
+  display: flex;
+  gap: 10px;
+  animation: messageIn 0.3s ease;
+  max-width: 85%;
+}
+@keyframes messageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message.user { flex-direction: row-reverse; align-self: flex-end; }
+.message.bot { align-self: flex-start; }
+
+.message-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.message.bot .message-avatar {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  color: white;
+}
+.message.user .message-avatar {
+  background: var(--accent-purple);
+  color: white;
+}
+
+.message-content { flex: 1; }
+
+.message-bubble {
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.message.bot .message-bubble {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-bottom-left-radius: 4px;
+  color: var(--text-primary);
+}
+.message.user .message-bubble {
+  background: linear-gradient(135deg, var(--accent-blue), #2563eb);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.message-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  padding: 0 4px;
+}
+.message.user .message-time { text-align: right; }
+
+/* AI reasoning box */
+.ai-reasoning {
+  background: rgba(6,182,212,0.05);
+  border: 1px solid rgba(6,182,212,0.2);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.ai-reasoning-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Typing indicator */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  border-bottom-left-radius: 4px;
+  width: fit-content;
+}
+.typing-dot {
+  width: 6px; height: 6px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  animation: typingBounce 1.2s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+
+/* Quick suggestions */
+.quick-suggestions {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--bg-secondary);
+}
+.suggestion-chip {
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.suggestion-chip:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  background: rgba(6,182,212,0.05);
+}
+
+/* Chat input */
+.chat-input-area {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  background: var(--bg-secondary);
+}
+
+.chat-input {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 24px;
+  padding: 10px 18px;
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  resize: none;
+  max-height: 100px;
+  font-family: inherit;
+  transition: border-color var(--transition);
+}
+.chat-input:focus { border-color: var(--accent-cyan); }
+.chat-input::placeholder { color: var(--text-muted); }
+
+.chat-send-btn {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  flex-shrink: 0;
+}
+.chat-send-btn:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(6,182,212,0.4); }
+
+/* ============================================
+   Queue, Navigation, Rewards, Dashboard Components
+   ============================================ */
+
+/* ---- Queue Predictor ---- */
+.queue-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: all var(--transition);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.queue-card:hover { border-color: var(--border-light); transform: translateY(-2px); box-shadow: var(--shadow); }
+.queue-card.recommended {
+  border-color: var(--accent-green);
+  box-shadow: 0 0 20px rgba(16,185,129,0.15);
+}
+.queue-card.recommended::before {
+  content: '★ BEST CHOICE';
+  position: absolute;
+  top: 10px; right: -20px;
+  background: var(--accent-green);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 3px 28px;
+  transform: rotate(45deg);
+  letter-spacing: 0.5px;
+}
+
+.queue-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.queue-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.queue-name { font-size: 14px; font-weight: 600; }
+.queue-location { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+.wait-time-display {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 8px 0;
+}
+.wait-time-number { font-size: 32px; font-weight: 800; line-height: 1; }
+.wait-time-unit { font-size: 14px; color: var(--text-secondary); }
+
+.queue-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* ---- Navigation ---- */
+.nav-route-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.route-step {
+  display: flex;
+  gap: 16px;
+  position: relative;
+  padding-bottom: 20px;
+}
+.route-step:last-child { padding-bottom: 0; }
+.route-step:last-child .step-line { display: none; }
+
+.step-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+.step-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.step-dot.start { background: var(--accent-green); color: white; }
+.step-dot.end { background: var(--accent-blue); color: white; }
+.step-dot.waypoint { background: var(--bg-secondary); border: 2px solid var(--border-light); color: var(--text-secondary); }
+.step-dot.active { background: var(--accent-cyan); color: var(--bg-primary); animation: stepPulse 1.5s infinite; }
+@keyframes stepPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(6,182,212,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(6,182,212,0); }
+}
+
+.step-line {
+  width: 2px;
+  flex: 1;
+  background: var(--border-light);
+  margin: 4px 0;
+  min-height: 20px;
+}
+.step-line.active { background: var(--accent-cyan); }
+
+.step-content { flex: 1; padding-top: 4px; }
+.step-title { font-size: 14px; font-weight: 600; }
+.step-desc { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+.step-time { font-size: 11px; color: var(--accent-cyan); margin-top: 4px; }
+
+/* Location selector */
+.location-selector {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.location-select {
+  flex: 1;
+  min-width: 160px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+.location-select:focus { border-color: var(--accent-cyan); }
+.location-select option { background: var(--bg-secondary); }
+
+.swap-btn {
+  width: 36px; height: 36px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 50%;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  flex-shrink: 0;
+}
+.swap-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); transform: rotate(180deg); }
+
+/* AI reasoning panel */
+.ai-reasoning-panel {
+  background: rgba(6,182,212,0.05);
+  border: 1px solid rgba(6,182,212,0.2);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-top: 16px;
+}
+.ai-reasoning-panel-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ai-reasoning-panel p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ---- Rewards ---- */
+.rewards-header {
+  background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(59,130,246,0.2));
+  border: 1px solid rgba(139,92,246,0.3);
+  border-radius: var(--radius);
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+.rewards-points {
+  font-size: 48px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.rewards-level {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.achievement-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all var(--transition);
+}
+.achievement-card:hover { border-color: var(--border-light); }
+.achievement-card.unlocked { border-color: rgba(245,158,11,0.4); }
+.achievement-icon {
+  width: 48px; height: 48px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.achievement-icon.locked { filter: grayscale(1); opacity: 0.4; }
+.achievement-info { flex: 1; }
+.achievement-name { font-size: 14px; font-weight: 600; }
+.achievement-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.achievement-points {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-yellow);
+}
+
+.xp-bar-wrap { margin-top: 8px; }
+.xp-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
+  border-radius: 4px;
+  transition: width 1s ease;
+}
+
+/* ---- Dashboard ---- */
+.activity-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.activity-text { font-size: 13px; line-height: 1.4; }
+.activity-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* Mini chart bars */
+.mini-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 40px;
+}
+.mini-bar {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  transition: height 0.5s ease;
+  min-width: 8px;
+}
+
+/* Crowd flow animation */
+.flow-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.flow-arrow {
+  color: var(--accent-cyan);
+  animation: flowMove 1s ease-in-out infinite;
+}
+@keyframes flowMove {
+  0%, 100% { transform: translateX(0); opacity: 1; }
+  50% { transform: translateX(4px); opacity: 0.6; }
+}
+
+/* Notification toast */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.toast {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  box-shadow: var(--shadow);
+  animation: toastIn 0.3s ease;
+  max-width: 320px;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.toast.fade-out { animation: toastOut 0.3s ease forwards; }
+@keyframes toastOut {
+  to { opacity: 0; transform: translateX(20px); }
+}
+.toast-icon { font-size: 18px; flex-shrink: 0; }
+.toast-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 4px;
+}
+
+/* ============================================
+   Venue Onboarding Flow — 3-Step UI
+   ============================================ */
+
+/* ── Full-screen onboarding shell ── */
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-primary);
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+.onboarding-overlay.hiding {
+  animation: overlayOut 0.45s ease forwards;
+  pointer-events: none;
+}
+@keyframes overlayOut {
+  to { opacity: 0; transform: scale(1.02); }
+}
+
+/* ── Step container ── */
+.onboarding-step {
+  width: 100%;
+  max-width: 760px;
+  animation: stepIn 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+@keyframes stepIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.onboarding-step.step-out {
+  animation: stepOut 0.25s ease forwards;
+}
+@keyframes stepOut {
+  to { opacity: 0; transform: translateX(-30px); }
+}
+
+/* ── Branding header ── */
+.ob-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+  justify-content: center;
+}
+.ob-brand-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: white;
+}
+.ob-brand-name { font-size: 20px; font-weight: 800; color: var(--text-primary); }
+.ob-brand-sub  { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+
+/* ── Step progress indicator ── */
+.ob-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 28px;
+}
+.ob-step-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  border: 2px solid var(--border-light);
+  color: var(--text-muted);
+  background: var(--bg-card);
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
+}
+.ob-step-dot.active {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  background: rgba(6,182,212,0.1);
+  box-shadow: 0 0 0 4px rgba(6,182,212,0.15);
+}
+.ob-step-dot.done {
+  border-color: var(--accent-green);
+  background: var(--accent-green);
+  color: white;
+}
+.ob-step-line {
+  width: 60px; height: 2px;
+  background: var(--border-light);
+  transition: background 0.3s ease;
+}
+.ob-step-line.done { background: var(--accent-green); }
+.ob-step-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 4px;
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.ob-step-dot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+/* ── Heading block ── */
+.ob-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.ob-title {
+  font-size: 28px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--text-primary) 40%, var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+}
+.ob-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ── Sport selection cards ── */
+.sport-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.sport-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+.sport-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+}
+.sport-card.selected {
+  transform: translateY(-4px);
+}
+.sport-card-emoji {
+  font-size: 36px;
+  display: block;
+  margin-bottom: 10px;
+  line-height: 1;
+}
+.sport-card-label {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.sport-card-desc {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+.sport-card-check {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: white;
+}
+.sport-card.selected .sport-card-check { display: flex; }
+
+/* ── Stadium selection cards ── */
+.stadium-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.stadium-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+.stadium-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.stadium-card.selected { transform: translateY(-3px); }
+
+.stadium-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.stadium-card-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  flex: 1;
+  padding-right: 8px;
+}
+.stadium-card-capacity {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.stadium-card.selected .stadium-card-capacity { display: none; }
+.stadium-card-check {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: white;
+}
+.stadium-card.selected .stadium-card-check { display: flex; }
+
+.stadium-card-city {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.stadium-card-event {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.stadium-card-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.stadium-card-signature {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 10px;
+  margin-top: 8px;
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* ── Back button ── */
+.ob-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 6px 0;
+  margin-bottom: 16px;
+  transition: color 0.2s;
+}
+.ob-back-btn:hover { color: var(--text-primary); }
+
+/* ── Primary CTA button ── */
+.ob-continue-btn {
+  width: 100%;
+  padding: 15px;
+  border-radius: var(--radius);
+  border: none;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  color: white;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.ob-continue-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(6,182,212,0.35);
+}
+.ob-continue-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ── Selected sport badge (shown on step 2) ── */
+.ob-sport-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  border: 1px solid;
+}
+
+/* ── Venue switcher in topbar ── */
+.venue-switcher { position: relative; }
+.venue-switcher-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.venue-switcher-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.venue-switcher-btn i.chevron { font-size: 10px; color: var(--text-muted); transition: transform 0.2s; }
+.venue-switcher-btn.open i.chevron { transform: rotate(180deg); }
+
+.venue-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  min-width: 280px;
+  max-height: 480px;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+  z-index: 200;
+  animation: dropIn 0.2s ease;
+}
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.venue-dropdown-menu.hidden { display: none; }
+
+.venue-dropdown-header {
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--bg-secondary);
+}
+.venue-dropdown-sport-header {
+  padding: 8px 14px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  background: var(--bg-secondary);
+}
+.venue-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-bottom: 1px solid var(--border);
+}
+.venue-dropdown-item:last-of-type { border-bottom: none; }
+.venue-dropdown-item:hover { background: var(--bg-card); }
+.venue-dropdown-item.active { background: rgba(6,182,212,0.06); }
+.venue-dropdown-emoji { font-size: 18px; flex-shrink: 0; }
+.venue-dropdown-info { flex: 1; }
+.venue-dropdown-name { font-size: 13px; font-weight: 600; }
+.venue-dropdown-sub  { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+.venue-dropdown-active-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  flex-shrink: 0;
+}
+.venue-dropdown-reset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-top: 1px solid var(--border);
+  transition: color 0.15s;
+}
+.venue-dropdown-reset:hover { color: var(--accent-cyan); }
+
+/* ── Venue banner on dashboard ── */
+.venue-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-radius: var(--radius);
+  border: 1px solid;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.venue-banner-left { display: flex; align-items: center; gap: 14px; }
+.venue-banner-emoji { font-size: 32px; }
+.venue-banner-name  { font-size: 17px; font-weight: 700; }
+.venue-banner-event { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.venue-banner-mode  {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .sport-grid   { grid-template-columns: repeat(2, 1fr); }
+  .stadium-grid { grid-template-columns: 1fr; }
+  .ob-title     { font-size: 22px; }
+  .venue-switcher-btn span { display: none; }
+}
+@media (max-width: 420px) {
+  .sport-grid { grid-template-columns: 1fr 1fr; }
+  .ob-step-line { width: 32px; }
+}
+
+  </style>
 </head>
 <body>
-  <!-- Welcome / Venue Selection Overlay (injected by venue.js) -->
+
   <div id="welcome-overlay"></div>
 
-  <!-- Notification Banner -->
   <div id="notification-banner" class="notification-banner hidden">
     <i class="fa fa-bell"></i>
     <span id="notification-text"></span>
     <button onclick="dismissNotification()"><i class="fa fa-times"></i></button>
   </div>
 
-  <!-- Sidebar Navigation -->
   <nav class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <div class="logo">
         <i class="fa fa-shield-halved"></i>
         <span>StadiumAI</span>
       </div>
-      <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">
         <i class="fa fa-bars"></i>
       </button>
     </div>
@@ -59,9 +1785,7 @@
     </div>
   </nav>
 
-  <!-- Main Content -->
   <main class="main-content" id="main-content">
-    <!-- Top Bar -->
     <header class="topbar">
       <div class="topbar-left">
         <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
@@ -70,20 +1794,15 @@
       <div class="topbar-right">
         <div class="match-info" id="topbar-match-info">
           <i class="fa fa-futbol"></i>
-          <span>City FC vs United FC</span>
-          <span class="score-badge">2 - 1</span>
+          <span>Select a Venue</span>
         </div>
-        <!-- Venue Switcher -->
         <div class="venue-switcher" id="venue-switcher">
           <button class="venue-switcher-btn" id="venue-switcher-btn" onclick="toggleVenueDropdown()">
             <i class="fa fa-location-dot"></i>
             <span id="topbar-venue-pill">Select Venue</span>
             <i class="fa fa-chevron-down chevron"></i>
           </button>
-          <div class="venue-dropdown-menu hidden" id="venue-dropdown-menu">
-            <div class="venue-dropdown-header">Switch Venue</div>
-            <!-- populated by venue.js -->
-          </div>
+          <div class="venue-dropdown-menu hidden" id="venue-dropdown-menu"></div>
         </div>
         <div class="crowd-level-badge" id="global-crowd-badge">
           <i class="fa fa-users"></i>
@@ -93,7 +1812,6 @@
       </div>
     </header>
 
-    <!-- Pages -->
     <div class="page active" id="page-dashboard"></div>
     <div class="page" id="page-heatmap"></div>
     <div class="page" id="page-queue"></div>
@@ -102,14 +1820,2571 @@
     <div class="page" id="page-rewards"></div>
   </main>
 
-  <script src="js/data.js"></script>
-  <script src="js/venue.js"></script>
-  <script src="js/heatmap.js"></script>
-  <script src="js/queue.js"></script>
-  <script src="js/navigation.js"></script>
-  <script src="js/assistant.js"></script>
-  <script src="js/rewards.js"></script>
-  <script src="js/dashboard.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+/**
+ * data.js — Central data store for Smart Stadium Assistant
+ * Simulates real-time stadium data (crowd, queues, zones, etc.)
+ */
+
+// ── Stadium Zones ──────────────────────────────────────────────
+const ZONES = [
+  { id: 'gate-a',    name: 'Gate A',        type: 'gate',      icon: 'fa-door-open',    capacity: 500,  x: 10,  y: 42, w: 80, h: 80 },
+  { id: 'gate-b',    name: 'Gate B',        type: 'gate',      icon: 'fa-door-open',    capacity: 500,  x: 88,  y: 42, w: 80, h: 80 },
+  { id: 'gate-c',    name: 'Gate C',        type: 'gate',      icon: 'fa-door-open',    capacity: 400,  x: 49,  y: 5,  w: 80, h: 80 },
+  { id: 'gate-d',    name: 'Gate D',        type: 'gate',      icon: 'fa-door-open',    capacity: 400,  x: 49,  y: 80, w: 80, h: 80 },
+  { id: 'food-a',    name: 'Food Court A',  type: 'food',      icon: 'fa-utensils',     capacity: 300,  x: 20,  y: 20, w: 70, h: 70 },
+  { id: 'food-b',    name: 'Food Court B',  type: 'food',      icon: 'fa-utensils',     capacity: 300,  x: 78,  y: 20, w: 70, h: 70 },
+  { id: 'food-c',    name: 'Food Court C',  type: 'food',      icon: 'fa-utensils',     capacity: 200,  x: 20,  y: 68, w: 70, h: 70 },
+  { id: 'wash-n',    name: 'Washroom N',    type: 'washroom',  icon: 'fa-restroom',     capacity: 80,   x: 49,  y: 18, w: 50, h: 50 },
+  { id: 'wash-s',    name: 'Washroom S',    type: 'washroom',  icon: 'fa-restroom',     capacity: 80,   x: 49,  y: 68, w: 50, h: 50 },
+  { id: 'wash-e',    name: 'Washroom E',    type: 'washroom',  icon: 'fa-restroom',     capacity: 80,   x: 78,  y: 42, w: 50, h: 50 },
+  { id: 'merch',     name: 'Merch Store',   type: 'merch',     icon: 'fa-shirt',        capacity: 150,  x: 78,  y: 68, w: 60, h: 60 },
+  { id: 'medic',     name: 'Medical Bay',   type: 'medical',   icon: 'fa-kit-medical',  capacity: 50,   x: 20,  y: 42, w: 50, h: 50 },
+  { id: 'section-a', name: 'Section A',     type: 'seating',   icon: 'fa-chair',        capacity: 2000, x: 35,  y: 30, w: 90, h: 90 },
+  { id: 'section-b', name: 'Section B',     type: 'seating',   icon: 'fa-chair',        capacity: 2000, x: 63,  y: 30, w: 90, h: 90 },
+  { id: 'vip',       name: 'VIP Lounge',    type: 'vip',       icon: 'fa-star',         capacity: 200,  x: 49,  y: 42, w: 60, h: 60 },
+];
+
+// ── Crowd density levels ───────────────────────────────────────
+const CROWD_LEVELS = ['low', 'medium', 'high'];
+
+// ── Initial crowd state ────────────────────────────────────────
+let crowdState = {
+  'gate-a':    { level: 'high',   pct: 88 },
+  'gate-b':    { level: 'medium', pct: 52 },
+  'gate-c':    { level: 'low',    pct: 22 },
+  'gate-d':    { level: 'medium', pct: 45 },
+  'food-a':    { level: 'high',   pct: 91 },
+  'food-b':    { level: 'low',    pct: 18 },
+  'food-c':    { level: 'medium', pct: 60 },
+  'wash-n':    { level: 'medium', pct: 55 },
+  'wash-s':    { level: 'low',    pct: 25 },
+  'wash-e':    { level: 'high',   pct: 80 },
+  'merch':     { level: 'medium', pct: 48 },
+  'medic':     { level: 'low',    pct: 10 },
+  'section-a': { level: 'high',   pct: 95 },
+  'section-b': { level: 'high',   pct: 92 },
+  'vip':       { level: 'low',    pct: 30 },
+};
+
+// ── Queue data ─────────────────────────────────────────────────
+const QUEUE_FACILITIES = [
+  { id: 'food-a',  name: 'Food Stall A',   location: 'North Stand',  icon: 'fa-burger',    color: '#f59e0b', type: 'food' },
+  { id: 'food-b',  name: 'Food Stall B',   location: 'East Wing',    icon: 'fa-pizza-slice',color: '#ef4444', type: 'food' },
+  { id: 'food-c',  name: 'Food Stall C',   location: 'South Stand',  icon: 'fa-hotdog',    color: '#8b5cf6', type: 'food' },
+  { id: 'wash-n',  name: 'Washroom N',     location: 'North Block',  icon: 'fa-restroom',  color: '#3b82f6', type: 'washroom' },
+  { id: 'wash-s',  name: 'Washroom S',     location: 'South Block',  icon: 'fa-restroom',  color: '#06b6d4', type: 'washroom' },
+  { id: 'wash-e',  name: 'Washroom E',     location: 'East Block',   icon: 'fa-restroom',  color: '#10b981', type: 'washroom' },
+  { id: 'gate-a',  name: 'Entry Gate A',   location: 'West Side',    icon: 'fa-door-open', color: '#ef4444', type: 'gate' },
+  { id: 'gate-b',  name: 'Entry Gate B',   location: 'East Side',    icon: 'fa-door-open', color: '#10b981', type: 'gate' },
+  { id: 'gate-c',  name: 'Exit Gate C',    location: 'North Side',   icon: 'fa-sign-out-alt', color: '#f59e0b', type: 'gate' },
+  { id: 'merch',   name: 'Merch Store',    location: 'South-East',   icon: 'fa-shirt',     color: '#8b5cf6', type: 'merch' },
+];
+
+// ── Navigation locations ───────────────────────────────────────
+const NAV_LOCATIONS = [
+  { id: 'entrance',  name: 'Main Entrance',   icon: '🚪' },
+  { id: 'seat-a12',  name: 'Seat A12',        icon: '💺' },
+  { id: 'seat-b34',  name: 'Seat B34',        icon: '💺' },
+  { id: 'seat-c56',  name: 'Seat C56',        icon: '💺' },
+  { id: 'food-a',    name: 'Food Court A',    icon: '🍔' },
+  { id: 'food-b',    name: 'Food Court B',    icon: '🍕' },
+  { id: 'food-c',    name: 'Food Court C',    icon: '🌭' },
+  { id: 'wash-n',    name: 'Washroom North',  icon: '🚻' },
+  { id: 'wash-s',    name: 'Washroom South',  icon: '🚻' },
+  { id: 'wash-e',    name: 'Washroom East',   icon: '🚻' },
+  { id: 'gate-a',    name: 'Gate A',          icon: '🚪' },
+  { id: 'gate-b',    name: 'Gate B',          icon: '🚪' },
+  { id: 'gate-c',    name: 'Gate C',          icon: '🚪' },
+  { id: 'vip',       name: 'VIP Lounge',      icon: '⭐' },
+  { id: 'medic',     name: 'Medical Bay',     icon: '🏥' },
+  { id: 'merch',     name: 'Merch Store',     icon: '👕' },
+  { id: 'parking',   name: 'Parking Area',    icon: '🅿️' },
+];
+
+// ── Pre-defined routes (from → to → steps) ────────────────────
+const ROUTES = {
+  'entrance→seat-a12': {
+    distance: '320m', time: '4 min', congestion: 'low',
+    steps: [
+      { label: 'Main Entrance', desc: 'Start at the main entrance turnstile', type: 'start' },
+      { label: 'Gate B', desc: 'Head through Gate B (less crowded)', type: 'waypoint' },
+      { label: 'Corridor 2', desc: 'Follow Corridor 2 signs eastward', type: 'waypoint' },
+      { label: 'Section A Stairs', desc: 'Take stairs up to Level 1', type: 'waypoint' },
+      { label: 'Seat A12', desc: 'Your seat is in Row A, position 12', type: 'end' },
+    ],
+    reasoning: 'Gate B is recommended because it currently has 52% occupancy vs Gate A at 88%. Corridor 2 avoids the congested Food Court A area. Estimated 4 minutes walking time.',
+  },
+  'seat-a12→food-b': {
+    distance: '180m', time: '2 min', congestion: 'low',
+    steps: [
+      { label: 'Seat A12', desc: 'Leave your seat during half-time', type: 'start' },
+      { label: 'Section A Exit', desc: 'Use the nearest aisle exit', type: 'waypoint' },
+      { label: 'East Concourse', desc: 'Turn right onto East Concourse', type: 'waypoint' },
+      { label: 'Food Court B', desc: 'Only 18% occupancy — shortest queue', type: 'end' },
+    ],
+    reasoning: 'Food Court B is recommended because it has only 18% occupancy and an estimated 5-minute wait, compared to Food Court A (91% occupancy, 22-min wait). East Concourse is currently clear.',
+  },
+  'entrance→food-b': {
+    distance: '200m', time: '3 min', congestion: 'low',
+    steps: [
+      { label: 'Main Entrance', desc: 'Enter through the main turnstile', type: 'start' },
+      { label: 'Gate B', desc: 'Proceed through Gate B', type: 'waypoint' },
+      { label: 'East Wing', desc: 'Follow signs to East Wing', type: 'waypoint' },
+      { label: 'Food Court B', desc: 'Low traffic — best option right now', type: 'end' },
+    ],
+    reasoning: 'This route avoids the congested Gate A and Food Court A. Gate B and East Wing are both under 55% capacity, making this the fastest and least crowded path.',
+  },
+  'seat-a12→wash-s': {
+    distance: '150m', time: '2 min', congestion: 'low',
+    steps: [
+      { label: 'Seat A12', desc: 'Exit your row toward the aisle', type: 'start' },
+      { label: 'South Corridor', desc: 'Head south along the inner corridor', type: 'waypoint' },
+      { label: 'Washroom South', desc: 'Only 25% occupancy — no queue', type: 'end' },
+    ],
+    reasoning: 'Washroom South is the best option with only 25% occupancy. Washroom East is at 80% and Washroom North at 55%. South Corridor is currently clear.',
+  },
+};
+
+// ── Fallback generic route generator ──────────────────────────
+function generateRoute(fromId, toId) {
+  const from = NAV_LOCATIONS.find(l => l.id === fromId);
+  const to   = NAV_LOCATIONS.find(l => l.id === toId);
+  if (!from || !to) return null;
+
+  // Pick least-crowded gate as waypoint
+  const gates = ['gate-a', 'gate-b', 'gate-c'];
+  const bestGate = gates.reduce((best, g) =>
+    (crowdState[g]?.pct || 100) < (crowdState[best]?.pct || 100) ? g : best
+  );
+  const gateZone = ZONES.find(z => z.id === bestGate);
+
+  return {
+    distance: `${Math.floor(Math.random() * 300 + 100)}m`,
+    time: `${Math.floor(Math.random() * 5 + 2)} min`,
+    congestion: crowdState[bestGate]?.level || 'low',
+    steps: [
+      { label: from.name, desc: 'Starting point', type: 'start' },
+      { label: gateZone?.name || 'Corridor', desc: `Use ${gateZone?.name || 'main corridor'} — currently ${crowdState[bestGate]?.level || 'low'} traffic`, type: 'waypoint' },
+      { label: to.name, desc: 'Your destination', type: 'end' },
+    ],
+    reasoning: `${gateZone?.name || 'This route'} is recommended because it currently has the lowest congestion (${crowdState[bestGate]?.pct || '?'}% occupancy). AI analysis suggests this path minimises walking time and avoids high-density zones.`,
+  };
+}
+
+// ── Simulate crowd update ──────────────────────────────────────
+function simulateCrowdUpdate(rushMode = false) {
+  Object.keys(crowdState).forEach(id => {
+    const current = crowdState[id].pct;
+    let delta = (Math.random() - 0.5) * (rushMode ? 20 : 10);
+    let newPct = Math.min(100, Math.max(0, current + delta));
+    if (rushMode) newPct = Math.min(100, newPct + 15); // push higher in rush mode
+    crowdState[id].pct = Math.round(newPct);
+    crowdState[id].level = newPct >= 70 ? 'high' : newPct >= 40 ? 'medium' : 'low';
+  });
+}
+
+// ── Compute queue wait time from crowd pct ─────────────────────
+function getWaitTime(facilityId) {
+  const pct = crowdState[facilityId]?.pct ?? 50;
+  // Base wait: 0–30 min scaled by occupancy
+  return Math.round((pct / 100) * 30);
+}
+
+// ── Get global crowd level ─────────────────────────────────────
+function getGlobalCrowdLevel() {
+  const vals = Object.values(crowdState).map(s => s.pct);
+  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  if (avg >= 65) return { level: 'high',   label: 'High Crowd',   color: 'var(--crowd-high)' };
+  if (avg >= 40) return { level: 'medium', label: 'Moderate',     color: 'var(--crowd-medium)' };
+  return              { level: 'low',    label: 'Low Crowd',    color: 'var(--crowd-low)' };
+}
+
+// ── Alerts based on crowd state ────────────────────────────────
+function getActiveAlerts() {
+  const alerts = [];
+  Object.entries(crowdState).forEach(([id, state]) => {
+    if (state.level === 'high') {
+      const zone = ZONES.find(z => z.id === id);
+      if (zone) alerts.push({ zone: zone.name, pct: state.pct, id });
+    }
+  });
+  return alerts;
+}
+
+// ── Predictive crowd forecast (next 30 min) ───────────────────
+function getCrowdForecast(zoneId) {
+  const base = crowdState[zoneId]?.pct ?? 50;
+  return [
+    { time: 'Now',    pct: base },
+    { time: '+10min', pct: Math.min(100, base + Math.round((Math.random() - 0.3) * 15)) },
+    { time: '+20min', pct: Math.min(100, base + Math.round((Math.random() - 0.2) * 20)) },
+    { time: '+30min', pct: Math.min(100, base + Math.round((Math.random() - 0.1) * 25)) },
+  ];
+}
+
+// ── Reward points store ────────────────────────────────────────
+let rewardPoints = 120;
+let rewardActions = [];
+
+function addRewardPoints(pts, reason) {
+  rewardPoints += pts;
+  rewardActions.push({ pts, reason, time: new Date().toLocaleTimeString() });
+}
+
+/**
+ * venue.js — Sport-Based Venue Selection Flow
+ * Step 1: Sport selection  →  Step 2: Stadium selection  →  Step 3: Dashboard
+ */
+
+// ── Sports catalogue ───────────────────────────────────────────
+const SPORTS = {
+  cricket: {
+    id:    'cricket',
+    label: 'Cricket',
+    emoji: '🏏',
+    color: '#3b82f6',
+    desc:  'International & domestic cricket matches',
+    icon:  'fa-baseball-bat-ball',
+  },
+  ipl: {
+    id:    'ipl',
+    label: 'IPL Match',
+    emoji: '🏆',
+    color: '#f59e0b',
+    desc:  'Indian Premier League T20 matches',
+    icon:  'fa-trophy',
+  },
+  football: {
+    id:    'football',
+    label: 'Football',
+    emoji: '⚽',
+    color: '#10b981',
+    desc:  'ISL, I-League & international football',
+    icon:  'fa-futbol',
+  },
+  concert: {
+    id:    'concert',
+    label: 'Concert / Event',
+    emoji: '🎶',
+    color: '#8b5cf6',
+    desc:  'Live music, shows & entertainment events',
+    icon:  'fa-music',
+  },
+};
+
+// ── Stadium catalogue (keyed by sport) ────────────────────────
+const STADIUMS_BY_SPORT = {
+  cricket: [
+    {
+      id: 'wankhede', name: 'Wankhede Stadium', city: 'Mumbai, Maharashtra',
+      capacity: 33000, built: 1974, surface: 'Grass',
+      desc: 'Iconic sea-view stadium — home of Mumbai cricket',
+      crowdProfile: {
+        'gate-a': 72, 'gate-b': 45, 'gate-c': 30, 'gate-d': 55,
+        'food-a': 94, 'food-b': 20, 'food-c': 88,
+        'wash-n': 60, 'wash-s': 28, 'wash-e': 75,
+        'merch': 65, 'medic': 12, 'section-a': 97, 'section-b': 95, 'vip': 40,
+      },
+      event: 'India vs Australia — T20 Match',
+      scoreLabel: 'IND 186/4 (18.2)', scoreDetail: 'vs AUS',
+      color: '#3b82f6',
+      alerts: ['Food Court A critically overcrowded — try Food Court B', 'Washroom E queue long — use Washroom South'],
+      aiContext: 'Wankhede Stadium (Mumbai, 33K capacity). Food courts surge during drinks breaks and innings changeovers. Gate B is typically the least congested entry.',
+      predictiveNote: 'Innings break in ~15 min — expect a major food court surge. Move now to beat the rush.',
+      signature: 'Food courts are the hotspot during innings breaks',
+    },
+    {
+      id: 'narendramodi', name: 'Narendra Modi Stadium', city: 'Ahmedabad, Gujarat',
+      capacity: 132000, built: 1982, surface: 'Grass',
+      desc: "World's largest cricket stadium",
+      crowdProfile: {
+        'gate-a': 96, 'gate-b': 89, 'gate-c': 78, 'gate-d': 82,
+        'food-a': 55, 'food-b': 48, 'food-c': 62,
+        'wash-n': 70, 'wash-s': 35, 'wash-e': 68,
+        'merch': 80, 'medic': 15, 'section-a': 99, 'section-b': 98, 'vip': 55,
+      },
+      event: 'India vs England — ODI Series',
+      scoreLabel: 'ENG 245/8 (50)', scoreDetail: 'vs IND',
+      color: '#f59e0b',
+      alerts: ['All main gates heavily congested — allow extra entry time', 'Gate C (North) is least crowded right now'],
+      aiContext: "Narendra Modi Stadium (Ahmedabad, 132K capacity) — world's largest. Gate congestion is the primary challenge. Use Gate C for fastest entry.",
+      predictiveNote: 'Gate congestion peaks in 20 min as late arrivals enter. Use Gate C now.',
+      signature: 'Extreme gate congestion due to massive 132K capacity',
+    },
+    {
+      id: 'eden', name: 'Eden Gardens', city: 'Kolkata, West Bengal',
+      capacity: 66000, built: 1864, surface: 'Grass',
+      desc: 'The "Lord\'s of the East" — oldest & most iconic Indian stadium',
+      crowdProfile: {
+        'gate-a': 85, 'gate-b': 60, 'gate-c': 40, 'gate-d': 70,
+        'food-a': 78, 'food-b': 35, 'food-c': 72,
+        'wash-n': 65, 'wash-s': 30, 'wash-e': 80,
+        'merch': 70, 'medic': 10, 'section-a': 98, 'section-b': 96, 'vip': 50,
+      },
+      event: 'KKR vs MI — IPL Qualifier',
+      scoreLabel: 'KKR 178/6 (20)', scoreDetail: 'vs MI',
+      color: '#06b6d4',
+      alerts: ['Washroom E at 80% — use Washroom South', 'Gate A congested — Gate B recommended'],
+      aiContext: 'Eden Gardens (Kolkata, 66K capacity). One of the loudest stadiums in the world. Washrooms and food courts see high demand during IPL matches.',
+      predictiveNote: 'Super Over likely — expect crowd surge in all concourses in the next 5 minutes.',
+      signature: 'Washrooms and food courts surge during IPL matches',
+    },
+    {
+      id: 'chinnaswamy', name: 'M. Chinnaswamy Stadium', city: 'Bangalore, Karnataka',
+      capacity: 40000, built: 1969, surface: 'Grass',
+      desc: 'High-altitude stadium — home of RCB',
+      crowdProfile: {
+        'gate-a': 80, 'gate-b': 50, 'gate-c': 35, 'gate-d': 60,
+        'food-a': 88, 'food-b': 25, 'food-c': 75,
+        'wash-n': 55, 'wash-s': 22, 'wash-e': 70,
+        'merch': 90, 'section-a': 96, 'section-b': 94, 'vip': 60,
+        'medic': 8,
+      },
+      event: 'RCB vs CSK — IPL Match',
+      scoreLabel: 'RCB 201/3 (20)', scoreDetail: 'vs CSK',
+      color: '#ef4444',
+      alerts: ['Merch Store at 90% — long wait expected', 'Food Court A very busy — try Food Court B'],
+      aiContext: 'M. Chinnaswamy Stadium (Bangalore, 40K capacity). Merch store and food courts are the primary congestion points during RCB home games.',
+      predictiveNote: 'RCB batting — merch store will surge at end of innings. Visit now or after the match.',
+      signature: 'Merch store and food courts are primary congestion points',
+    },
+  ],
+
+  ipl: [
+    {
+      id: 'wankhede_ipl', name: 'Wankhede Stadium', city: 'Mumbai, Maharashtra',
+      capacity: 33000, built: 1974, surface: 'Grass',
+      desc: 'MI home ground — electric IPL atmosphere',
+      crowdProfile: {
+        'gate-a': 90, 'gate-b': 55, 'gate-c': 38, 'gate-d': 65,
+        'food-a': 96, 'food-b': 22, 'food-c': 90,
+        'wash-n': 68, 'wash-s': 30, 'wash-e': 82,
+        'merch': 88, 'medic': 14, 'section-a': 99, 'section-b': 97, 'vip': 70,
+      },
+      event: 'MI vs RCB — IPL 2025',
+      scoreLabel: 'MI 195/4 (20)', scoreDetail: 'vs RCB',
+      color: '#3b82f6',
+      alerts: ['Food Court A at 96% — critical! Use Food Court B', 'Merch Store queue 30+ min — avoid during match'],
+      aiContext: 'Wankhede during IPL (Mumbai Indians home). Food courts and merch store are critically congested. Gate B is the recommended entry.',
+      predictiveNote: 'MI batting powerplay — food courts will surge at the end of the over. Move now.',
+      signature: 'IPL atmosphere — food courts and merch at near-capacity',
+    },
+    {
+      id: 'chinnaswamy_ipl', name: 'M. Chinnaswamy Stadium', city: 'Bangalore, Karnataka',
+      capacity: 40000, built: 1969, surface: 'Grass',
+      desc: 'RCB home — loudest IPL crowd in India',
+      crowdProfile: {
+        'gate-a': 88, 'gate-b': 52, 'gate-c': 40, 'gate-d': 68,
+        'food-a': 92, 'food-b': 28, 'food-c': 80,
+        'wash-n': 60, 'wash-s': 25, 'wash-e': 75,
+        'merch': 95, 'medic': 10, 'section-a': 98, 'section-b': 96, 'vip': 75,
+      },
+      event: 'RCB vs KKR — IPL 2025',
+      scoreLabel: 'RCB 210/2 (20)', scoreDetail: 'vs KKR',
+      color: '#ef4444',
+      alerts: ['Merch Store at 95% — 25+ min wait', 'Food Court A very busy — Food Court B recommended'],
+      aiContext: 'Chinnaswamy during IPL (RCB home). Merch store is always at near-capacity. Food courts surge during powerplay overs.',
+      predictiveNote: 'Virat Kohli batting — merch store will be mobbed. Visit after the innings.',
+      signature: 'Merch store always near-capacity during RCB home games',
+    },
+    {
+      id: 'eden_ipl', name: 'Eden Gardens', city: 'Kolkata, West Bengal',
+      capacity: 66000, built: 1864, surface: 'Grass',
+      desc: 'KKR home — 66K roaring fans',
+      crowdProfile: {
+        'gate-a': 92, 'gate-b': 65, 'gate-c': 45, 'gate-d': 78,
+        'food-a': 82, 'food-b': 38, 'food-c': 76,
+        'wash-n': 70, 'wash-s': 32, 'wash-e': 85,
+        'merch': 75, 'medic': 12, 'section-a': 99, 'section-b': 98, 'vip': 60,
+      },
+      event: 'KKR vs DC — IPL 2025',
+      scoreLabel: 'KKR 188/5 (20)', scoreDetail: 'vs DC',
+      color: '#8b5cf6',
+      alerts: ['Gate A at 92% — use Gate B or Gate C', 'Washroom E congested — Washroom South recommended'],
+      aiContext: 'Eden Gardens during IPL (KKR home). Gate congestion is severe due to 66K capacity. Washrooms see high demand throughout the match.',
+      predictiveNote: 'KKR chasing — gates will surge if they win. Plan your exit via Gate C now.',
+      signature: 'Gate congestion severe — 66K capacity creates entry bottlenecks',
+    },
+  ],
+
+  football: [
+    {
+      id: 'saltlake', name: 'Salt Lake Stadium', city: 'Kolkata, West Bengal',
+      capacity: 85000, built: 1984, surface: 'Grass',
+      desc: "India's largest football stadium — home of East Bengal & Mohun Bagan",
+      crowdProfile: {
+        'gate-a': 92, 'gate-b': 55, 'gate-c': 30, 'gate-d': 70,
+        'food-a': 65, 'food-b': 28, 'food-c': 58,
+        'wash-n': 72, 'wash-s': 25, 'wash-e': 80,
+        'merch': 55, 'medic': 12, 'section-a': 98, 'section-b': 95, 'vip': 35,
+      },
+      event: 'East Bengal vs Mohun Bagan — ISL Derby',
+      scoreLabel: '1 - 1', scoreDetail: 'East Bengal vs Mohun Bagan',
+      color: '#ef4444',
+      alerts: ['Gate A at 92% — use Gate B for faster entry', 'Washroom E congested — use Washroom South'],
+      aiContext: "Salt Lake Stadium (Kolkata, 85K capacity) — India's largest football stadium. Gate congestion is the primary challenge during the Kolkata Derby.",
+      predictiveNote: 'Half-time in 5 min — expect 40% surge in concourse traffic. Move to your seat now.',
+      signature: 'Gate congestion dominates — 85K capacity creates bottlenecks',
+    },
+    {
+      id: 'jln_delhi', name: 'Jawaharlal Nehru Stadium', city: 'New Delhi',
+      capacity: 75000, built: 1982, surface: 'Grass',
+      desc: 'Multi-purpose stadium — home of Delhi FC',
+      crowdProfile: {
+        'gate-a': 78, 'gate-b': 48, 'gate-c': 35, 'gate-d': 62,
+        'food-a': 72, 'food-b': 30, 'food-c': 65,
+        'wash-n': 60, 'wash-s': 22, 'wash-e': 70,
+        'merch': 45, 'medic': 10, 'section-a': 95, 'section-b': 92, 'vip': 40,
+      },
+      event: 'Delhi FC vs Mumbai City — ISL',
+      scoreLabel: '0 - 2', scoreDetail: 'Delhi FC vs Mumbai City',
+      color: '#10b981',
+      alerts: ['Gate A moderately congested — Gate B recommended', 'Food Court A busy — Food Court B available'],
+      aiContext: 'Jawaharlal Nehru Stadium (Delhi, 75K capacity). Balanced crowd distribution. Gate A and Food Court A see the most congestion during ISL matches.',
+      predictiveNote: 'Second half starting — expect crowd movement in corridors for the next 10 minutes.',
+      signature: 'Balanced crowd distribution — gates and food courts equally busy',
+    },
+    {
+      id: 'fatorda', name: 'Fatorda Stadium', city: 'Margao, Goa',
+      capacity: 19000, built: 1989, surface: 'Grass',
+      desc: 'Home of FC Goa — intimate football atmosphere',
+      crowdProfile: {
+        'gate-a': 70, 'gate-b': 40, 'gate-c': 25, 'gate-d': 50,
+        'food-a': 80, 'food-b': 22, 'food-c': 68,
+        'wash-n': 55, 'wash-s': 18, 'wash-e': 62,
+        'merch': 60, 'medic': 8, 'section-a': 92, 'section-b': 88, 'vip': 45,
+      },
+      event: 'FC Goa vs ATK Mohun Bagan — ISL',
+      scoreLabel: '2 - 0', scoreDetail: 'FC Goa vs ATK MB',
+      color: '#f59e0b',
+      alerts: ['Food Court A at 80% — try Food Court B', 'Gate A moderately busy — Gate B is clear'],
+      aiContext: 'Fatorda Stadium (Goa, 19K capacity). Smaller venue — food courts fill up quickly. Gate B is typically clear throughout the match.',
+      predictiveNote: 'FC Goa leading 2-0 — expect celebratory crowd movement. Concourses will be busy.',
+      signature: 'Smaller venue — food courts fill up quickly',
+    },
+  ],
+
+  concert: [
+    {
+      id: 'dypatil', name: 'DY Patil Stadium', city: 'Navi Mumbai, Maharashtra',
+      capacity: 55000, built: 2008, surface: 'Artificial Turf',
+      desc: 'Premier concert & multi-event venue near Mumbai',
+      crowdProfile: {
+        'gate-a': 88, 'gate-b': 42, 'gate-c': 68, 'gate-d': 32,
+        'food-a': 72, 'food-b': 38, 'food-c': 58,
+        'wash-n': 75, 'wash-s': 22, 'wash-e': 62,
+        'merch': 96, 'medic': 20, 'section-a': 99, 'section-b': 97, 'vip': 88,
+      },
+      event: 'Arijit Singh — Live in Concert',
+      scoreLabel: 'LIVE NOW', scoreDetail: 'Arijit Singh Live',
+      color: '#8b5cf6',
+      alerts: ['Merch Store at 96% — 30+ min wait', 'VIP Lounge near capacity — entry restricted'],
+      aiContext: 'DY Patil Stadium (Navi Mumbai, 55K capacity). Merch store and VIP areas are critically congested during concerts. Gate B is the recommended entry.',
+      predictiveNote: 'Opening act in 15 min — all gates will surge. Enter now to avoid delays.',
+      signature: 'Merch store and VIP areas critically congested during concerts',
+    },
+    {
+      id: 'jln_concert', name: 'JLN Stadium', city: 'New Delhi',
+      capacity: 75000, built: 1982, surface: 'Grass',
+      desc: 'Massive open-air concert venue in the capital',
+      crowdProfile: {
+        'gate-a': 82, 'gate-b': 45, 'gate-c': 60, 'gate-d': 35,
+        'food-a': 68, 'food-b': 32, 'food-c': 55,
+        'wash-n': 70, 'wash-s': 20, 'wash-e': 58,
+        'merch': 92, 'medic': 18, 'section-a': 98, 'section-b': 96, 'vip': 80,
+      },
+      event: 'Coldplay — Music of the Spheres Tour',
+      scoreLabel: 'LIVE NOW', scoreDetail: 'Coldplay World Tour',
+      color: '#06b6d4',
+      alerts: ['Merch Store at 92% — very long queue', 'Gate A congested — use Gate B'],
+      aiContext: 'JLN Stadium (Delhi, 75K capacity). Merch store sees extreme demand for international concerts. Gate B is the fastest entry point.',
+      predictiveNote: 'Main act starts in 20 min — expect all gates to reach peak capacity. Enter now.',
+      signature: 'International concerts create extreme merch store demand',
+    },
+    {
+      id: 'generic_arena', name: 'Generic Arena', city: 'Demo City',
+      capacity: 45000, built: 2010, surface: 'Indoor',
+      desc: 'Modern multi-purpose entertainment arena',
+      crowdProfile: {
+        'gate-a': 85, 'gate-b': 40, 'gate-c': 65, 'gate-d': 30,
+        'food-a': 70, 'food-b': 35, 'food-c': 55,
+        'wash-n': 72, 'wash-s': 20, 'wash-e': 60,
+        'merch': 95, 'medic': 18, 'section-a': 98, 'section-b': 96, 'vip': 85,
+      },
+      event: 'The Weeknd — After Hours Tour',
+      scoreLabel: 'LIVE NOW', scoreDetail: 'After Hours Tour',
+      color: '#ec4899',
+      alerts: ['Merch Store at 95% — expect 25+ min wait', 'Washroom North queue long — use Washroom South'],
+      aiContext: 'Generic Arena (45K capacity). Merch stores and VIP areas see extremely high demand during concerts. Entry gates surge before the opening act.',
+      predictiveNote: 'Opening act starts in 20 min — expect all gates to reach peak capacity. Enter now.',
+      signature: 'Merch store always near-capacity — visit before doors open',
+    },
+  ],
+};
+
+// ── Active state ───────────────────────────────────────────────
+let activeSport  = null;   // sport id string
+let activeVenue  = null;   // full venue object
+
+// ── localStorage persistence ───────────────────────────────────
+const SSA_VERSION = 'v3'; // bump this to force re-onboarding for all users
+
+function loadSelectionFromStorage() {
+  try {
+    // If version doesn't match, wipe everything → show onboarding
+    const savedVersion = localStorage.getItem('ssa_version');
+    if (savedVersion !== SSA_VERSION) {
+      localStorage.removeItem('ssa_sport');
+      localStorage.removeItem('ssa_venue_id');
+      localStorage.removeItem('ssa_venue');
+      localStorage.setItem('ssa_version', SSA_VERSION);
+      return; // activeVenue stays null → onboarding shows
+    }
+
+    const sport   = localStorage.getItem('ssa_sport');
+    const venueId = localStorage.getItem('ssa_venue_id');
+    if (sport && SPORTS[sport]) activeSport = sport;
+    if (sport && venueId) {
+      const list = STADIUMS_BY_SPORT[sport] || [];
+      const found = list.find(s => s.id === venueId);
+      if (found) activeVenue = buildVenueObject(found, sport);
+    }
+  } catch (e) {}
+}
+
+function saveSelectionToStorage(sportId, venueId) {
+  try {
+    localStorage.setItem('ssa_version',  SSA_VERSION);
+    localStorage.setItem('ssa_sport',    sportId);
+    localStorage.setItem('ssa_venue_id', venueId);
+  } catch (e) {}
+}
+
+function clearSelectionFromStorage() {
+  try {
+    localStorage.removeItem('ssa_sport');
+    localStorage.removeItem('ssa_venue_id');
+  } catch (e) {}
+}
+
+// ── Build a full venue object from a stadium entry ─────────────
+function buildVenueObject(stadium, sportId) {
+  const sport = SPORTS[sportId];
+  return {
+    ...stadium,
+    sport:     sport.label,
+    sportId:   sportId,
+    sportEmoji: sport.emoji,
+    emoji:     sport.emoji,
+    eventMode: sportId === 'concert' ? 'Event Night' : 'Match Day',
+  };
+}
+
+// ── Apply venue to app state ───────────────────────────────────
+function applyVenue(venueIdOrObj, sportId) {
+  let venue;
+  if (typeof venueIdOrObj === 'object') {
+    venue = venueIdOrObj;
+  } else {
+    const list = STADIUMS_BY_SPORT[sportId || activeSport] || [];
+    const stadium = list.find(s => s.id === venueIdOrObj);
+    if (!stadium) return;
+    venue = buildVenueObject(stadium, sportId || activeSport);
+  }
+
+  activeVenue = venue;
+  activeSport = venue.sportId;
+
+  // Apply crowd profile to live crowdState
+  Object.entries(venue.crowdProfile).forEach(([id, pct]) => {
+    crowdState[id] = { pct, level: pct >= 70 ? 'high' : pct >= 40 ? 'medium' : 'low' };
+  });
+
+  saveSelectionToStorage(venue.sportId, venue.id);
+  updateTopbarForVenue(venue);
+  updateGlobalBadge();
+}
+
+// ── Update topbar ──────────────────────────────────────────────
+function updateTopbarForVenue(venue) {
+  const matchInfo = document.getElementById('topbar-match-info');
+  if (matchInfo) {
+    matchInfo.innerHTML = `
+      <span style="font-size:16px">${venue.emoji}</span>
+      <span>${venue.scoreDetail}</span>
+      <span class="score-badge" style="background:${venue.color}">${venue.scoreLabel}</span>`;
+  }
+  const liveLabel = document.getElementById('topbar-live-label');
+  if (liveLabel) liveLabel.textContent = venue.eventMode;
+
+  const venuePill = document.getElementById('topbar-venue-pill');
+  if (venuePill) {
+    venuePill.textContent    = venue.name;
+    venuePill.style.color    = venue.color;
+    venuePill.style.borderColor = venue.color + '55';
+    venuePill.style.background  = venue.color + '15';
+  }
+}
+
+// ── Change venue from dropdown ─────────────────────────────────
+function changeVenue(venueId, sportId) {
+  const sId = sportId || activeSport;
+  const list = STADIUMS_BY_SPORT[sId] || [];
+  const stadium = list.find(s => s.id === venueId);
+  if (!stadium) return;
+
+  applyVenue(stadium, sId);
+  if (PAGE_RENDERERS[currentPage]) PAGE_RENDERERS[currentPage]();
+
+  showToast(`🏟️ Switched to ${stadium.name}`, 'success');
+  if (stadium.alerts?.length > 0) {
+    setTimeout(() => showNotification(`${SPORTS[sId]?.emoji || '🏟️'} ${stadium.alerts[0]}`), 800);
+  }
+  document.getElementById('venue-dropdown-menu')?.classList.add('hidden');
+}
+
+// ── Build topbar dropdown (all venues across all sports) ───────
+function buildVenueDropdown() {
+  const menu = document.getElementById('venue-dropdown-menu');
+  if (!menu) return;
+
+  const sections = Object.values(SPORTS).map(sport => {
+    const stadiums = STADIUMS_BY_SPORT[sport.id] || [];
+    const items = stadiums.map(s => `
+      <div class="venue-dropdown-item ${activeVenue?.id === s.id ? 'active' : ''}"
+        onclick="changeVenue('${s.id}','${sport.id}')">
+        <span class="venue-dropdown-emoji">${sport.emoji}</span>
+        <div class="venue-dropdown-info">
+          <div class="venue-dropdown-name">${s.name}</div>
+          <div class="venue-dropdown-sub">${sport.label} · ${s.city}</div>
+        </div>
+        ${activeVenue?.id === s.id ? '<div class="venue-dropdown-active-dot"></div>' : ''}
+      </div>`).join('');
+    return `
+      <div class="venue-dropdown-sport-header" style="color:${sport.color}">
+        ${sport.emoji} ${sport.label}
+      </div>
+      ${items}`;
+  }).join('');
+
+  menu.innerHTML = `
+    <div class="venue-dropdown-header">Switch Venue</div>
+    ${sections}
+    <div class="venue-dropdown-reset" onclick="resetVenueSelection()">
+      <i class="fa fa-rotate-left"></i> Change Sport & Venue
+    </div>`;
+}
+
+// ── Reset — go back to sport selection ────────────────────────
+function resetVenueSelection() {
+  clearSelectionFromStorage();
+  activeSport = null;
+  activeVenue = null;
+  document.getElementById('venue-dropdown-menu')?.classList.add('hidden');
+  showOnboardingFlow();
+}
+
+// ── AI helpers ─────────────────────────────────────────────────
+function getVenueAIContext()      { return activeVenue?.aiContext      || ''; }
+function getVenuePredictiveNote() { return activeVenue?.predictiveNote || ''; }
+
+// ── Update sidebar venue name ──────────────────────────────────
+function updateSidebarVenueName() {
+  const el = document.getElementById('sidebar-venue-name');
+  if (el && activeVenue) el.textContent = activeVenue.name;
+}
+
+/**
+ * heatmap.js — Crowd Heatmap Dashboard
+ * Renders the stadium layout with crowd density overlays
+ */
+
+let rushModeActive = false;
+let selectedZoneId = null;
+
+// ── Render the full heatmap page ───────────────────────────────
+function renderHeatmap() {
+  const page = document.getElementById('page-heatmap');
+  page.innerHTML = `
+    <div class="section-header">
+      <div class="section-title"><i class="fa fa-map-location-dot"></i> Crowd Heatmap</div>
+      <div class="flex gap-8">
+        <button class="btn btn-outline btn-sm" onclick="refreshHeatmap()">
+          <i class="fa fa-rotate"></i> Refresh
+        </button>
+        <button class="btn ${rushModeActive ? 'btn-danger' : 'btn-outline'} btn-sm" id="rush-btn" onclick="toggleRushMode()">
+          <i class="fa fa-bolt"></i> ${rushModeActive ? 'Rush Mode ON' : 'Match Day Rush'}
+        </button>
+      </div>
+    </div>
+
+    ${rushModeActive ? `
+    <div class="alert alert-danger mb-16">
+      <i class="fa fa-triangle-exclamation"></i>
+      <div><strong>Match Day Rush Mode Active</strong> — Peak congestion simulated. Multiple zones are critically overcrowded. Use AI Navigation for safer routes.</div>
+    </div>` : ''}
+
+    <div class="grid-2" style="gap:20px">
+      <!-- Stadium Map -->
+      <div class="stadium-container" style="grid-column: 1 / -1">
+        <div class="card-header">
+          <div class="card-title"><i class="fa fa-map"></i> Stadium Layout — Live Crowd Density</div>
+          <div class="heatmap-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--crowd-high)"></div> High (70%+)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--crowd-medium)"></div> Medium (40–70%)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--crowd-low)"></div> Low (&lt;40%)</div>
+          </div>
+        </div>
+        <div id="stadium-map" class="stadium-svg-wrapper ${rushModeActive ? 'rush-mode-active' : ''}">
+          ${renderStadiumSVG()}
+        </div>
+        <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--text-muted)">
+          Click any zone for details • Auto-refreshes every 30s
+        </div>
+      </div>
+
+      <!-- Zone List -->
+      <div class="zone-detail-panel">
+        <div class="card-header">
+          <div class="card-title"><i class="fa fa-list"></i> Zone Status</div>
+          <span class="tag tag-blue">${Object.values(crowdState).filter(s => s.level === 'high').length} Critical</span>
+        </div>
+        <div id="zone-list">${renderZoneList()}</div>
+      </div>
+
+      <!-- Crowd Forecast -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa fa-chart-line"></i> 30-Min Crowd Forecast</div>
+          <span id="forecast-zone-name" class="text-sm text-muted">Select a zone</span>
+        </div>
+        <div id="forecast-panel">
+          <div style="text-align:center;padding:30px;color:var(--text-muted);font-size:13px">
+            <i class="fa fa-hand-pointer" style="font-size:24px;display:block;margin-bottom:8px"></i>
+            Click a zone on the map to see its crowd forecast
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ── SVG Stadium Map ────────────────────────────────────────────
+function renderStadiumSVG() {
+  const svgZones = [
+    // Gates
+    { id: 'gate-a',    x: 2,   y: 38, w: 9,  h: 14, label: 'Gate A',       rx: 3 },
+    { id: 'gate-b',    x: 89,  y: 38, w: 9,  h: 14, label: 'Gate B',       rx: 3 },
+    { id: 'gate-c',    x: 44,  y: 2,  w: 12, h: 9,  label: 'Gate C',       rx: 3 },
+    { id: 'gate-d',    x: 44,  y: 89, w: 12, h: 9,  label: 'Gate D',       rx: 3 },
+    // Food courts
+    { id: 'food-a',    x: 12,  y: 12, w: 18, h: 14, label: 'Food A',       rx: 4 },
+    { id: 'food-b',    x: 70,  y: 12, w: 18, h: 14, label: 'Food B',       rx: 4 },
+    { id: 'food-c',    x: 12,  y: 74, w: 18, h: 14, label: 'Food C',       rx: 4 },
+    // Washrooms
+    { id: 'wash-n',    x: 44,  y: 12, w: 12, h: 10, label: 'WC N',         rx: 3 },
+    { id: 'wash-s',    x: 44,  y: 78, w: 12, h: 10, label: 'WC S',         rx: 3 },
+    { id: 'wash-e',    x: 78,  y: 44, w: 10, h: 12, label: 'WC E',         rx: 3 },
+    // Other
+    { id: 'merch',     x: 70,  y: 74, w: 18, h: 14, label: 'Merch',        rx: 4 },
+    { id: 'medic',     x: 12,  y: 44, w: 10, h: 12, label: 'Medical',      rx: 3 },
+    // Seating sections
+    { id: 'section-a', x: 22,  y: 27, w: 26, h: 46, label: 'Section A',    rx: 6 },
+    { id: 'section-b', x: 52,  y: 27, w: 26, h: 46, label: 'Section B',    rx: 6 },
+    // VIP / pitch
+    { id: 'vip',       x: 34,  y: 38, w: 32, h: 24, label: 'VIP / Pitch',  rx: 8 },
+  ];
+
+  const svgItems = svgZones.map(z => {
+    const state = crowdState[z.id] || { level: 'low', pct: 20 };
+    const color = state.level === 'high' ? '#ef4444' : state.level === 'medium' ? '#f59e0b' : '#10b981';
+    const opacity = 0.3 + (state.pct / 100) * 0.55;
+    return `
+      <g class="svg-zone" onclick="selectZone('${z.id}')" style="cursor:pointer">
+        <rect x="${z.x}%" y="${z.y}%" width="${z.w}%" height="${z.h}%"
+          rx="${z.rx}" fill="${color}" fill-opacity="${opacity}"
+          stroke="${color}" stroke-opacity="0.7" stroke-width="1.5"
+          class="zone-rect-${state.level}">
+          <animate attributeName="fill-opacity" values="${opacity};${Math.min(1, opacity + 0.15)};${opacity}" dur="${state.level === 'high' ? '1.2s' : '2.5s'}" repeatCount="indefinite"/>
+        </rect>
+        <text x="${z.x + z.w / 2}%" y="${z.y + z.h / 2 - 2}%"
+          text-anchor="middle" dominant-baseline="middle"
+          fill="white" font-size="2.2" font-weight="700"
+          style="text-shadow:0 1px 2px rgba(0,0,0,0.8)">${z.label}</text>
+        <text x="${z.x + z.w / 2}%" y="${z.y + z.h / 2 + 3.5}%"
+          text-anchor="middle" dominant-baseline="middle"
+          fill="white" font-size="2" opacity="0.9">${state.pct}%</text>
+      </g>`;
+  }).join('');
+
+  return `
+    <svg viewBox="0 0 100 100" style="width:100%;height:auto;max-height:420px;background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:12px;border:1px solid var(--border)">
+      <!-- Stadium outline -->
+      <ellipse cx="50" cy="50" rx="46" ry="46" fill="none" stroke="var(--border-light)" stroke-width="0.5" stroke-dasharray="2,2"/>
+      <!-- Pitch -->
+      <rect x="34" y="38" width="32" height="24" rx="8" fill="#166534" fill-opacity="0.6" stroke="#15803d" stroke-width="0.5"/>
+      <line x1="50" y1="38" x2="50" y2="62" stroke="#15803d" stroke-width="0.3" stroke-opacity="0.5"/>
+      <ellipse cx="50" cy="50" rx="5" ry="5" fill="none" stroke="#15803d" stroke-width="0.3" stroke-opacity="0.5"/>
+      ${svgItems}
+      <!-- Compass -->
+      <text x="97" y="5" text-anchor="end" fill="var(--text-muted)" font-size="2.5">N↑</text>
+    </svg>`;
+}
+
+// ── Zone list sidebar ──────────────────────────────────────────
+function renderZoneList() {
+  const sorted = [...ZONES].sort((a, b) => (crowdState[b.id]?.pct || 0) - (crowdState[a.id]?.pct || 0));
+  return sorted.slice(0, 10).map(zone => {
+    const state = crowdState[zone.id] || { level: 'low', pct: 0 };
+    const colorMap = { high: 'var(--crowd-high)', medium: 'var(--crowd-medium)', low: 'var(--crowd-low)' };
+    const bgMap = { high: 'rgba(239,68,68,0.1)', medium: 'rgba(245,158,11,0.1)', low: 'rgba(16,185,129,0.1)' };
+    return `
+      <div class="zone-list-item" onclick="selectZone('${zone.id}')" style="cursor:pointer">
+        <div class="zone-list-left">
+          <div class="zone-icon" style="background:${bgMap[state.level]};color:${colorMap[state.level]}">
+            <i class="fa ${zone.icon}"></i>
+          </div>
+          <div>
+            <div class="zone-name">${zone.name}</div>
+            <div class="zone-sub">${state.pct}% capacity</div>
+            <div class="progress-bar" style="width:120px">
+              <div class="progress-fill progress-${state.level}" style="width:${state.pct}%"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <span class="crowd-badge crowd-${state.level}">${state.level}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Select zone → show forecast ────────────────────────────────
+function selectZone(zoneId) {
+  selectedZoneId = zoneId;
+  const zone = ZONES.find(z => z.id === zoneId);
+  if (!zone) return;
+
+  const forecast = getCrowdForecast(zoneId);
+  const nameEl = document.getElementById('forecast-zone-name');
+  const panel  = document.getElementById('forecast-panel');
+  if (nameEl) nameEl.textContent = zone.name;
+
+  const maxPct = Math.max(...forecast.map(f => f.pct));
+  const bars = forecast.map(f => {
+    const level = f.pct >= 70 ? 'high' : f.pct >= 40 ? 'medium' : 'low';
+    const heightPct = (f.pct / 100) * 100;
+    return `
+      <div class="prediction-row">
+        <div class="prediction-time">${f.time}</div>
+        <div class="prediction-bar-wrap">
+          <div class="progress-bar">
+            <div class="progress-fill progress-${level}" style="width:${f.pct}%"></div>
+          </div>
+          <div class="prediction-label">${f.pct}% — ${level} crowd</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const trend = forecast[3].pct > forecast[0].pct ? '📈 Crowd expected to increase' : '📉 Crowd expected to ease';
+  const warning = forecast[1].pct >= 70 ? `<div class="alert alert-warning mt-12"><i class="fa fa-triangle-exclamation"></i> This area will likely get crowded in 10 minutes</div>` : '';
+
+  if (panel) panel.innerHTML = `
+    ${bars}
+    <div class="mt-12 text-sm text-muted">${trend}</div>
+    ${warning}
+  `;
+}
+
+// ── Refresh heatmap ────────────────────────────────────────────
+function refreshHeatmap() {
+  simulateCrowdUpdate(rushModeActive);
+  renderHeatmap();
+  updateGlobalBadge();
+  showToast('🔄 Crowd data refreshed', 'info');
+}
+
+// ── Toggle rush mode ───────────────────────────────────────────
+function toggleRushMode() {
+  rushModeActive = !rushModeActive;
+  if (rushModeActive) {
+    // Force high crowd everywhere
+    Object.keys(crowdState).forEach(id => {
+      crowdState[id].pct = Math.min(100, crowdState[id].pct + 30);
+      crowdState[id].level = crowdState[id].pct >= 70 ? 'high' : 'medium';
+    });
+    showNotification('⚡ Match Day Rush Mode — Avoid Gate A and Food Court A. Use Gate B for faster entry.');
+    addRewardPoints(10, 'Checked rush mode alerts');
+  } else {
+    simulateCrowdUpdate(false);
+    dismissNotification();
+  }
+  renderHeatmap();
+  updateGlobalBadge();
+}
+
+/**
+ * queue.js — Smart Queue Time Predictor
+ * Displays estimated wait times for all facilities
+ */
+
+let queueFilter = 'all';
+
+// ── Render queue page ──────────────────────────────────────────
+function renderQueue() {
+  const page = document.getElementById('page-queue');
+
+  // Find best option per category
+  const bestFood     = getBestFacility('food');
+  const bestWashroom = getBestFacility('washroom');
+  const bestGate     = getBestFacility('gate');
+
+  page.innerHTML = `
+    <div class="section-header">
+      <div class="section-title"><i class="fa fa-clock"></i> Smart Queue Predictor</div>
+      <button class="btn btn-outline btn-sm" onclick="refreshQueues()">
+        <i class="fa fa-rotate"></i> Refresh
+      </button>
+    </div>
+
+    <!-- AI Recommendations -->
+    <div class="grid-3 mb-16">
+      ${renderRecommendationCard('🍔 Food', bestFood, 'food')}
+      ${renderRecommendationCard('🚻 Washroom', bestWashroom, 'washroom')}
+      ${renderRecommendationCard('🚪 Gate', bestGate, 'gate')}
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="flex gap-8 mb-16">
+      ${['all','food','washroom','gate','merch'].map(f => `
+        <button class="btn btn-sm ${queueFilter === f ? 'btn-cyan' : 'btn-outline'}" onclick="setQueueFilter('${f}')">
+          ${f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1)}
+        </button>`).join('')}
+    </div>
+
+    <!-- Queue Cards Grid -->
+    <div class="grid-3" id="queue-grid">
+      ${renderQueueCards()}
+    </div>
+
+    <!-- AI Insight -->
+    <div class="ai-reasoning-panel mt-20">
+      <div class="ai-reasoning-panel-title"><i class="fa fa-robot"></i> AI Queue Intelligence</div>
+      <p>${generateQueueInsight()}</p>
+    </div>
+  `;
+}
+
+// ── Recommendation card ────────────────────────────────────────
+function renderRecommendationCard(label, facility, type) {
+  if (!facility) return '';
+  const wait = getWaitTime(facility.id);
+  const state = crowdState[facility.id] || { level: 'low', pct: 0 };
+  return `
+    <div class="card" style="border-color:var(--accent-green);background:rgba(16,185,129,0.05)">
+      <div class="text-xs text-muted mb-8">✅ RECOMMENDED ${label.toUpperCase()}</div>
+      <div class="flex items-center gap-12">
+        <div class="stat-icon" style="background:rgba(16,185,129,0.15);color:var(--accent-green);font-size:22px">
+          <i class="fa ${facility.icon}"></i>
+        </div>
+        <div>
+          <div class="font-bold">${facility.name}</div>
+          <div class="text-sm text-muted">${facility.location}</div>
+          <div class="text-green font-bold mt-8">${wait} min wait</div>
+        </div>
+      </div>
+      <div class="progress-bar mt-8">
+        <div class="progress-fill progress-${state.level}" style="width:${state.pct}%"></div>
+      </div>
+      <div class="text-xs text-muted mt-8">${state.pct}% occupancy</div>
+    </div>`;
+}
+
+// ── Queue cards ────────────────────────────────────────────────
+function renderQueueCards() {
+  const filtered = queueFilter === 'all'
+    ? QUEUE_FACILITIES
+    : QUEUE_FACILITIES.filter(f => f.type === queueFilter);
+
+  return filtered.map(facility => {
+    const wait  = getWaitTime(facility.id);
+    const state = crowdState[facility.id] || { level: 'low', pct: 0 };
+    const best  = getBestFacility(facility.type);
+    const isRec = best && best.id === facility.id;
+
+    const timeColor = wait <= 5 ? 'var(--accent-green)' : wait <= 15 ? 'var(--accent-yellow)' : 'var(--accent-red)';
+    const trend = Math.random() > 0.5 ? '↑' : '↓';
+    const trendColor = trend === '↑' ? 'var(--accent-red)' : 'var(--accent-green)';
+
+    return `
+      <div class="queue-card ${isRec ? 'recommended' : ''}">
+        <div class="queue-header">
+          <div class="queue-icon" style="background:${facility.color}22;color:${facility.color}">
+            <i class="fa ${facility.icon}"></i>
+          </div>
+          <div>
+            <div class="queue-name">${facility.name}</div>
+            <div class="queue-location"><i class="fa fa-location-dot" style="font-size:10px"></i> ${facility.location}</div>
+          </div>
+        </div>
+
+        <div class="wait-time-display">
+          <div class="wait-time-number" style="color:${timeColor}">${wait}</div>
+          <div class="wait-time-unit">min wait</div>
+          <span style="margin-left:auto;font-size:12px;color:${trendColor}">${trend} ${Math.floor(Math.random()*3+1)} min</span>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill progress-${state.level}" style="width:${state.pct}%"></div>
+        </div>
+
+        <div class="queue-meta">
+          <span class="crowd-badge crowd-${state.level}">${state.level}</span>
+          <span>${state.pct}% full</span>
+          <span>${Math.floor(state.pct * (ZONES.find(z=>z.id===facility.id)?.capacity||100)/100)} people</span>
+        </div>
+
+        ${isRec ? `<div class="alert alert-success mt-12" style="padding:8px 10px;font-size:11px">
+          <i class="fa fa-check-circle"></i> Best option in this category
+        </div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+// ── Get best (lowest wait) facility of a type ──────────────────
+function getBestFacility(type) {
+  const facilities = QUEUE_FACILITIES.filter(f => f.type === type);
+  if (!facilities.length) return null;
+  return facilities.reduce((best, f) =>
+    getWaitTime(f.id) < getWaitTime(best.id) ? f : best
+  );
+}
+
+// ── Filter handler ─────────────────────────────────────────────
+function setQueueFilter(filter) {
+  queueFilter = filter;
+  renderQueue();
+}
+
+// ── Refresh queues ─────────────────────────────────────────────
+function refreshQueues() {
+  simulateCrowdUpdate(rushModeActive);
+  renderQueue();
+  updateGlobalBadge();
+  showToast('⏱ Queue times updated', 'info');
+}
+
+// ── AI insight text ────────────────────────────────────────────
+function generateQueueInsight() {
+  const alerts = getActiveAlerts();
+  const bestFood = getBestFacility('food');
+  const bestWash = getBestFacility('washroom');
+  const bestGate = getBestFacility('gate');
+
+  const parts = [];
+  if (bestFood) parts.push(`${bestFood.name} has the shortest food queue at ${getWaitTime(bestFood.id)} minutes`);
+  if (bestWash) parts.push(`${bestWash.name} is the least crowded washroom (${crowdState[bestWash.id]?.pct}% occupancy)`);
+  if (bestGate) parts.push(`${bestGate.name} is the fastest entry/exit point right now`);
+  if (alerts.length > 0) parts.push(`Avoid ${alerts[0].zone} — currently at ${alerts[0].pct}% capacity`);
+
+  return parts.join('. ') + '. AI analysis updates every 30 seconds based on real-time crowd flow data.';
+}
+
+/**
+ * navigation.js — Intelligent Navigation System
+ * Provides AI-driven route suggestions inside the stadium
+ */
+
+let currentRoute = null;
+let navFrom = 'entrance';
+let navTo   = 'seat-a12';
+
+// ── Render navigation page ─────────────────────────────────────
+function renderNavigation() {
+  const page = document.getElementById('page-navigation');
+
+  page.innerHTML = `
+    <div class="section-header">
+      <div class="section-title"><i class="fa fa-route"></i> Intelligent Navigation</div>
+      <span class="tag tag-green"><i class="fa fa-robot"></i> AI-Powered</span>
+    </div>
+
+    <!-- Location Selector -->
+    <div class="card mb-16">
+      <div class="card-title mb-16"><i class="fa fa-map-pin"></i> Plan Your Route</div>
+      <div class="location-selector">
+        <div style="flex:1">
+          <div class="text-xs text-muted mb-8">FROM</div>
+          <select class="location-select w-full" id="nav-from" onchange="updateNavFrom(this.value)">
+            ${NAV_LOCATIONS.map(l => `<option value="${l.id}" ${l.id === navFrom ? 'selected' : ''}>${l.icon} ${l.name}</option>`).join('')}
+          </select>
+        </div>
+        <button class="swap-btn" onclick="swapLocations()" title="Swap locations">
+          <i class="fa fa-arrow-right-arrow-left"></i>
+        </button>
+        <div style="flex:1">
+          <div class="text-xs text-muted mb-8">TO</div>
+          <select class="location-select w-full" id="nav-to" onchange="updateNavTo(this.value)">
+            ${NAV_LOCATIONS.map(l => `<option value="${l.id}" ${l.id === navTo ? 'selected' : ''}>${l.icon} ${l.name}</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn btn-cyan" onclick="calculateRoute()" style="align-self:flex-end">
+          <i class="fa fa-magnifying-glass-location"></i> Find Route
+        </button>
+      </div>
+    </div>
+
+    <!-- Route Result -->
+    <div id="route-result">
+      ${renderRouteResult()}
+    </div>
+
+    <!-- Quick Routes -->
+    <div class="card mt-16">
+      <div class="card-title mb-16"><i class="fa fa-bolt"></i> Quick Routes</div>
+      <div class="grid-2">
+        ${renderQuickRoutes()}
+      </div>
+    </div>
+
+    <!-- Crowd-aware tips -->
+    <div class="card mt-16">
+      <div class="card-title mb-16"><i class="fa fa-lightbulb"></i> AI Navigation Tips</div>
+      ${renderNavTips()}
+    </div>
+  `;
+}
+
+// ── Calculate and display route ────────────────────────────────
+function calculateRoute() {
+  navFrom = document.getElementById('nav-from')?.value || navFrom;
+  navTo   = document.getElementById('nav-to')?.value   || navTo;
+
+  if (navFrom === navTo) {
+    showToast('⚠️ Please select different locations', 'warning');
+    return;
+  }
+
+  // Look up pre-defined route or generate one
+  const key = `${navFrom}→${navTo}`;
+  currentRoute = ROUTES[key] || generateRoute(navFrom, navTo);
+
+  const resultEl = document.getElementById('route-result');
+  if (resultEl) resultEl.innerHTML = renderRouteResult();
+
+  addRewardPoints(5, 'Used AI navigation');
+  showToast('🧭 Route calculated using AI crowd analysis', 'success');
+}
+
+// ── Render route result ────────────────────────────────────────
+function renderRouteResult() {
+  if (!currentRoute) {
+    // Show default route
+    currentRoute = ROUTES['entrance→seat-a12'];
+  }
+
+  const route = currentRoute;
+  const congestionColor = route.congestion === 'high' ? 'var(--crowd-high)' : route.congestion === 'medium' ? 'var(--crowd-medium)' : 'var(--crowd-low)';
+
+  const stepsHtml = route.steps.map((step, i) => {
+    const isActive = i === 1; // highlight middle step as "current"
+    return `
+      <div class="route-step">
+        <div class="step-indicator">
+          <div class="step-dot ${step.type} ${isActive ? 'active' : ''}">${i + 1}</div>
+          ${i < route.steps.length - 1 ? `<div class="step-line ${isActive ? 'active' : ''}"></div>` : ''}
+        </div>
+        <div class="step-content">
+          <div class="step-title">${step.label}</div>
+          <div class="step-desc">${step.desc}</div>
+          ${isActive ? `<div class="step-time"><i class="fa fa-location-crosshairs"></i> You are here</div>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="nav-route-card">
+      <div class="flex items-center justify-between mb-16">
+        <div class="card-title"><i class="fa fa-map-marked-alt"></i> Recommended Route</div>
+        <div class="flex gap-8">
+          <span class="tag tag-blue"><i class="fa fa-ruler"></i> ${route.distance}</span>
+          <span class="tag tag-green"><i class="fa fa-clock"></i> ${route.time}</span>
+          <span class="crowd-badge crowd-${route.congestion}">${route.congestion} traffic</span>
+        </div>
+      </div>
+
+      ${stepsHtml}
+
+      <div class="ai-reasoning-panel">
+        <div class="ai-reasoning-panel-title"><i class="fa fa-brain"></i> AI Reasoning</div>
+        <p>${route.reasoning}</p>
+      </div>
+    </div>`;
+}
+
+// ── Quick route buttons ────────────────────────────────────────
+function renderQuickRoutes() {
+  const quickRoutes = [
+    { from: 'entrance', to: 'seat-a12', label: 'Entrance → Seat A12', icon: 'fa-chair' },
+    { from: 'seat-a12', to: 'food-b',   label: 'Seat A12 → Food B',   icon: 'fa-burger' },
+    { from: 'entrance', to: 'food-b',   label: 'Entrance → Food B',   icon: 'fa-pizza-slice' },
+    { from: 'seat-a12', to: 'wash-s',   label: 'Seat A12 → WC South', icon: 'fa-restroom' },
+  ];
+
+  return quickRoutes.map(r => {
+    const key = `${r.from}→${r.to}`;
+    const route = ROUTES[key];
+    const congestion = route?.congestion || 'low';
+    return `
+      <div class="card" style="cursor:pointer;padding:14px" onclick="loadQuickRoute('${r.from}','${r.to}')">
+        <div class="flex items-center gap-12">
+          <div class="stat-icon" style="background:rgba(6,182,212,0.1);color:var(--accent-cyan);width:36px;height:36px;font-size:16px">
+            <i class="fa ${r.icon}"></i>
+          </div>
+          <div style="flex:1">
+            <div class="text-sm font-bold">${r.label}</div>
+            ${route ? `<div class="text-xs text-muted mt-8">${route.time} · ${route.distance}</div>` : ''}
+          </div>
+          <span class="crowd-badge crowd-${congestion}">${congestion}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Load a quick route ─────────────────────────────────────────
+function loadQuickRoute(from, to) {
+  navFrom = from;
+  navTo   = to;
+  const key = `${from}→${to}`;
+  currentRoute = ROUTES[key] || generateRoute(from, to);
+  renderNavigation();
+  addRewardPoints(5, 'Used quick route');
+}
+
+// ── Navigation tips ────────────────────────────────────────────
+function renderNavTips() {
+  const alerts = getActiveAlerts();
+  const tips = [
+    { icon: 'fa-triangle-exclamation', color: 'var(--accent-red)',    text: alerts.length > 0 ? `Avoid ${alerts[0].zone} — currently at ${alerts[0].pct}% capacity` : 'All main areas are within safe capacity' },
+    { icon: 'fa-clock',                color: 'var(--accent-yellow)', text: 'Best time to move: during the first 10 minutes of each half (lower concourse traffic)' },
+    { icon: 'fa-route',                color: 'var(--accent-cyan)',   text: 'Use inner corridors when outer concourses are congested — typically 30% less crowded' },
+    { icon: 'fa-star',                 color: 'var(--accent-purple)', text: 'Choosing less crowded paths earns you Reward Points — check the Rewards tab!' },
+  ];
+
+  return tips.map(t => `
+    <div class="flex gap-12 mb-12">
+      <i class="fa ${t.icon}" style="color:${t.color};margin-top:2px;flex-shrink:0"></i>
+      <div class="text-sm">${t.text}</div>
+    </div>`).join('');
+}
+
+// ── Update handlers ────────────────────────────────────────────
+function updateNavFrom(val) { navFrom = val; }
+function updateNavTo(val)   { navTo   = val; }
+
+function swapLocations() {
+  const tmp = navFrom;
+  navFrom = navTo;
+  navTo   = tmp;
+  renderNavigation();
+}
+
+/**
+ * assistant.js — AI Chat Assistant
+ * Handles the chatbot UI and simulated AI responses
+ */
+
+let chatHistory = [];
+let isTyping = false;
+
+// ── Render assistant page ──────────────────────────────────────
+function renderAssistant() {
+  const page = document.getElementById('page-assistant');
+  page.innerHTML = `
+    <div class="section-header">
+      <div class="section-title"><i class="fa fa-robot"></i> AI Stadium Assistant</div>
+      <button class="btn btn-outline btn-sm" onclick="clearChat()">
+        <i class="fa fa-trash"></i> Clear
+      </button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:20px">
+      <!-- Chat -->
+      <div class="chat-container">
+        <div class="chat-header">
+          <div class="ai-avatar"><i class="fa fa-robot"></i></div>
+          <div class="ai-info">
+            <div class="ai-name">StadiumAI Assistant</div>
+            <div class="ai-status">Online — Analysing live crowd data</div>
+          </div>
+          <span class="tag tag-blue">AI v2.1</span>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+          ${chatHistory.length === 0 ? renderWelcomeMessage() : chatHistory.map(renderMessage).join('')}
+        </div>
+
+        <div class="quick-suggestions" id="quick-suggestions">
+          ${renderSuggestions()}
+        </div>
+
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="chat-input" placeholder="Ask me anything about the stadium..."
+            rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="chat-send-btn" onclick="sendMessage()">
+            <i class="fa fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sidebar info -->
+      <div>
+        <div class="card mb-16">
+          <div class="card-title mb-12"><i class="fa fa-circle-info"></i> Live Context</div>
+          ${renderLiveContext()}
+        </div>
+        <div class="card">
+          <div class="card-title mb-12"><i class="fa fa-question-circle"></i> Try Asking</div>
+          ${renderSampleQuestions()}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Auto-scroll to bottom
+  setTimeout(() => {
+    const msgs = document.getElementById('chat-messages');
+    if (msgs) msgs.scrollTop = msgs.scrollHeight;
+  }, 50);
+}
+
+// ── Welcome message ────────────────────────────────────────────
+function renderWelcomeMessage() {
+  const venueCtx = activeVenue
+    ? `I have real-time access to crowd density, queue times, and navigation data for <strong>${activeVenue.name}</strong> — ${activeVenue.event}.`
+    : `I have real-time access to crowd density, queue times, and navigation data for today's event.`;
+  return `
+    <div class="message bot">
+      <div class="message-avatar"><i class="fa fa-robot"></i></div>
+      <div class="message-content">
+        <div class="message-bubble">
+          👋 Hi! I'm your <strong>StadiumAI Assistant</strong>. ${venueCtx}<br><br>
+          I can help you find the fastest routes, shortest queues, and safest areas. What would you like to know?
+        </div>
+        <div class="message-time">Just now</div>
+      </div>
+    </div>`;
+}
+
+// ── Render a single message ────────────────────────────────────
+function renderMessage(msg) {
+  const time = msg.time || 'Just now';
+  if (msg.role === 'user') {
+    return `
+      <div class="message user">
+        <div class="message-avatar"><i class="fa fa-user"></i></div>
+        <div class="message-content">
+          <div class="message-bubble">${escapeHtml(msg.text)}</div>
+          <div class="message-time">${time}</div>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="message bot">
+      <div class="message-avatar"><i class="fa fa-robot"></i></div>
+      <div class="message-content">
+        <div class="message-bubble">${msg.text}</div>
+        ${msg.reasoning ? `
+        <div class="ai-reasoning">
+          <div class="ai-reasoning-title"><i class="fa fa-brain"></i> AI Reasoning</div>
+          ${msg.reasoning}
+        </div>` : ''}
+        <div class="message-time">${time}</div>
+      </div>
+    </div>`;
+}
+
+// ── Quick suggestion chips ─────────────────────────────────────
+function renderSuggestions() {
+  const suggestions = [
+    'Nearest washroom?',
+    'Which gate is less crowded?',
+    'Best food stall now?',
+    'How to reach Seat A12?',
+    'Any overcrowded zones?',
+  ];
+  return suggestions.map(s => `
+    <div class="suggestion-chip" onclick="sendSuggestion('${s}')">${s}</div>
+  `).join('');
+}
+
+// ── Live context panel ─────────────────────────────────────────
+function renderLiveContext() {
+  const global = getGlobalCrowdLevel();
+  const alerts = getActiveAlerts();
+  const bestFood = getBestFacility('food');
+  const bestGate = getBestFacility('gate');
+  const venueLine = activeVenue
+    ? `<div class="flex items-center justify-between mb-8">
+        <span class="text-sm text-muted">Venue</span>
+        <span class="text-sm font-bold" style="color:${activeVenue.color}">${activeVenue.emoji} ${activeVenue.name}</span>
+       </div>`
+    : '';
+
+  return `
+    ${venueLine}
+    <div class="flex items-center justify-between mb-8">
+      <span class="text-sm text-muted">Overall Crowd</span>
+      <span class="crowd-badge crowd-${global.level}">${global.label}</span>
+    </div>
+    <div class="flex items-center justify-between mb-8">
+      <span class="text-sm text-muted">Active Alerts</span>
+      <span class="font-bold text-red">${alerts.length}</span>
+    </div>
+    <div class="flex items-center justify-between mb-8">
+      <span class="text-sm text-muted">Best Food</span>
+      <span class="text-sm text-green">${bestFood?.name || '—'}</span>
+    </div>
+    <div class="flex items-center justify-between">
+      <span class="text-sm text-muted">Best Gate</span>
+      <span class="text-sm text-green">${bestGate?.name || '—'}</span>
+    </div>`;
+}
+
+// ── Sample questions ───────────────────────────────────────────
+function renderSampleQuestions() {
+  const questions = [
+    'Where is the nearest washroom?',
+    'Which gate is less crowded?',
+    'Best way to reach Seat A12?',
+    'Is Gate A safe to use?',
+    'Where should I get food?',
+    'Any safety alerts?',
+  ];
+  return questions.map(q => `
+    <div class="text-sm text-muted mb-8" style="cursor:pointer;padding:6px 8px;border-radius:6px;transition:background 0.2s"
+      onmouseover="this.style.background='var(--bg-secondary)'" onmouseout="this.style.background=''"
+      onclick="sendSuggestion('${q}')">
+      <i class="fa fa-chevron-right" style="font-size:10px;margin-right:6px;color:var(--accent-cyan)"></i>${q}
+    </div>`).join('');
+}
+
+// ── Send a message ─────────────────────────────────────────────
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text || isTyping) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  addUserMessage(text);
+  showTypingIndicator();
+
+  // Simulate AI thinking delay
+  const delay = 800 + Math.random() * 800;
+  setTimeout(() => {
+    removeTypingIndicator();
+    const response = generateAIResponse(text);
+    addBotMessage(response.text, response.reasoning);
+    addRewardPoints(2, 'Used AI assistant');
+  }, delay);
+}
+
+function sendSuggestion(text) {
+  const input = document.getElementById('chat-input');
+  if (input) input.value = text;
+  sendMessage();
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+// ── Add messages to history ────────────────────────────────────
+function addUserMessage(text) {
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  chatHistory.push({ role: 'user', text, time });
+  appendMessageToDOM({ role: 'user', text, time });
+}
+
+function addBotMessage(text, reasoning) {
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  chatHistory.push({ role: 'bot', text, reasoning, time });
+  appendMessageToDOM({ role: 'bot', text, reasoning, time });
+}
+
+function appendMessageToDOM(msg) {
+  const container = document.getElementById('chat-messages');
+  if (!container) return;
+  const div = document.createElement('div');
+  div.innerHTML = renderMessage(msg);
+  container.appendChild(div.firstElementChild);
+  container.scrollTop = container.scrollHeight;
+}
+
+// ── Typing indicator ───────────────────────────────────────────
+function showTypingIndicator() {
+  isTyping = true;
+  const container = document.getElementById('chat-messages');
+  if (!container) return;
+  const div = document.createElement('div');
+  div.id = 'typing-indicator';
+  div.className = 'message bot';
+  div.innerHTML = `
+    <div class="message-avatar"><i class="fa fa-robot"></i></div>
+    <div class="message-content">
+      <div class="typing-indicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTypingIndicator() {
+  isTyping = false;
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+// ── Clear chat ─────────────────────────────────────────────────
+function clearChat() {
+  chatHistory = [];
+  renderAssistant();
+}
+
+// ── AI Response Engine ─────────────────────────────────────────
+function generateAIResponse(userText) {
+  const text = userText.toLowerCase();
+  // Venue prefix for contextual responses
+  const vAt   = activeVenue ? `At <strong>${activeVenue.name}</strong>, ` : '';
+  const vName = activeVenue ? activeVenue.name : 'this stadium';
+
+  // ── Washroom queries ──
+  if (text.includes('washroom') || text.includes('toilet') || text.includes('bathroom') || text.includes('wc') || text.includes('restroom')) {
+    const best = getBestFacility('washroom');
+    const state = crowdState[best?.id] || { level: 'low', pct: 25 };
+    return {
+      text: `${vAt}the nearest low-traffic washroom right now is <strong>Washroom South</strong> with only ${crowdState['wash-s']?.pct}% occupancy — no queue expected.<br><br>
+        📍 <strong>Directions:</strong> Head south along the inner corridor from your current section.<br>
+        ⏱ <strong>Estimated walk:</strong> 2 minutes<br><br>
+        Washroom East is currently at ${crowdState['wash-e']?.pct}% — I'd avoid that one for now.`,
+      reasoning: `Washroom South has the lowest occupancy (${crowdState['wash-s']?.pct}%) compared to Washroom North (${crowdState['wash-n']?.pct}%) and Washroom East (${crowdState['wash-e']?.pct}%). South Corridor is currently clear of congestion.`,
+    };
+  }
+
+  // ── Gate queries ──
+  if (text.includes('gate') || text.includes('entry') || text.includes('exit') || text.includes('entrance')) {
+    const best = getBestFacility('gate');
+    const gateA = crowdState['gate-a']?.pct;
+    const gateB = crowdState['gate-b']?.pct;
+    const gateC = crowdState['gate-c']?.pct;
+    return {
+      text: `${vAt}based on current crowd data:<br><br>
+        🟢 <strong>Gate B</strong> — ${gateB}% occupancy (recommended)<br>
+        🟡 <strong>Gate C</strong> — ${gateC}% occupancy<br>
+        🔴 <strong>Gate A</strong> — ${gateA}% occupancy (avoid)<br><br>
+        I recommend using <strong>${best?.name || 'Gate B'}</strong> for the fastest entry/exit right now.`,
+      reasoning: `Gate B has ${gateB}% occupancy vs Gate A at ${gateA}%. AI analysis of pedestrian flow patterns at ${vName} shows Gate B's corridor is currently 40% less congested than Gate A's approach path.`,
+    };
+  }
+
+  // ── Food queries ──
+  if (text.includes('food') || text.includes('eat') || text.includes('stall') || text.includes('hungry') || text.includes('drink') || text.includes('snack')) {
+    const best = getBestFacility('food');
+    const foodA = getWaitTime('food-a');
+    const foodB = getWaitTime('food-b');
+    const foodC = getWaitTime('food-c');
+    return {
+      text: `${vAt}here's the current food situation:<br><br>
+        🟢 <strong>Food Court B</strong> — ${foodB} min wait (best choice!)<br>
+        🟡 <strong>Food Court C</strong> — ${foodC} min wait<br>
+        🔴 <strong>Food Court A</strong> — ${foodA} min wait (very busy)<br><br>
+        👉 Head to <strong>${best?.name || 'Food Court B'}</strong> in the East Wing for the shortest queue.`,
+      reasoning: `Food Court B has only ${crowdState['food-b']?.pct}% occupancy compared to Food Court A at ${crowdState['food-a']?.pct}%. Based on historical patterns at ${vName}, Food Court A gets crowded during breaks — Food Court B is the AI-recommended option.`,
+    };
+  }
+
+  // ── Seat / navigation queries ──
+  if (text.includes('seat') || text.includes('section') || text.includes('reach') || text.includes('get to') || text.includes('navigate') || text.includes('how to') || text.includes('way to')) {
+    const seatMatch = text.match(/seat\s*([a-z]\d+)/i) || text.match(/section\s*([a-z]\d*)/i);
+    const seatLabel = seatMatch ? seatMatch[0].toUpperCase() : 'your seat';
+    const bestGate = getBestFacility('gate');
+    return {
+      text: `${vAt}to reach <strong>${seatLabel}</strong>, I recommend this route:<br><br>
+        1️⃣ Enter through <strong>${bestGate?.name || 'Gate B'}</strong> (lowest congestion)<br>
+        2️⃣ Follow <strong>Corridor 2</strong> eastward<br>
+        3️⃣ Take the stairs at <strong>Section A</strong><br>
+        4️⃣ Arrive at <strong>${seatLabel}</strong><br><br>
+        ⏱ Estimated time: <strong>4 minutes</strong> | 🚶 Distance: ~320m`,
+      reasoning: `${bestGate?.name || 'Gate B'} is recommended because it currently has ${crowdState[bestGate?.id || 'gate-b']?.pct}% occupancy at ${vName}. Corridor 2 avoids the congested Food Court A area. This route is 35% faster than the alternative via Gate A.`,
+    };
+  }
+
+  // ── Crowd / safety queries ──
+  if (text.includes('crowd') || text.includes('busy') || text.includes('congested') || text.includes('safe') || text.includes('avoid') || text.includes('alert')) {
+    const alerts = getActiveAlerts();
+    const global = getGlobalCrowdLevel();
+    const alertText = alerts.length > 0
+      ? alerts.slice(0, 3).map(a => `🔴 <strong>${a.zone}</strong> — ${a.pct}% capacity`).join('<br>')
+      : '✅ No critical overcrowding detected';
+    return {
+      text: `${vAt}current status: <strong>${global.label}</strong><br><br>
+        <strong>⚠️ Overcrowded zones:</strong><br>${alertText}<br><br>
+        <strong>✅ Safe zones:</strong><br>
+        🟢 Gate B — ${crowdState['gate-b']?.pct}% occupancy<br>
+        🟢 Food Court B — ${crowdState['food-b']?.pct}% occupancy<br>
+        🟢 Washroom South — ${crowdState['wash-s']?.pct}% occupancy`,
+      reasoning: `AI analysis of all 15 zones at ${vName} shows ${alerts.length} zones above 70% capacity. The system recommends redistributing foot traffic to the identified safe zones.`,
+    };
+  }
+
+  // ── Parking queries ──
+  if (text.includes('park') || text.includes('car')) {
+    return {
+      text: `🅿️ <strong>Parking Status:</strong><br><br>
+        The main parking area is currently at moderate capacity. I recommend:<br><br>
+        • <strong>Exit via Gate C</strong> (North Side) for fastest parking access<br>
+        • Leave 15 minutes before full-time to avoid the post-match rush<br>
+        • Alternatively, use public transport — the stadium shuttle runs every 10 minutes`,
+      reasoning: 'Post-match parking congestion typically peaks 5 minutes after the final whistle. Leaving early via Gate C reduces exit time by approximately 12 minutes based on historical crowd flow data.',
+    };
+  }
+
+  // ── VIP queries ──
+  if (text.includes('vip') || text.includes('lounge')) {
+    return {
+      text: `⭐ <strong>VIP Lounge</strong> is currently at ${crowdState['vip']?.pct}% occupancy — very comfortable!<br><br>
+        📍 Located at the centre of the stadium, accessible from both Section A and Section B.<br>
+        ⏱ Walk time from main entrance: ~3 minutes via Gate B.`,
+      reasoning: `VIP Lounge has consistently low occupancy (${crowdState['vip']?.pct}%) throughout the match. Access via Gate B is recommended as it avoids the congested Gate A approach.`,
+    };
+  }
+
+  // ── Medical queries ──
+  if (text.includes('medical') || text.includes('first aid') || text.includes('emergency') || text.includes('help') || text.includes('hurt')) {
+    return {
+      text: `🏥 <strong>Medical Bay</strong> is located on the West Side of the stadium.<br><br>
+        📍 <strong>Directions:</strong> From any section, follow the green medical cross signs.<br>
+        ⏱ <strong>Walk time:</strong> 2–3 minutes from most areas<br><br>
+        🚨 For emergencies, alert any steward (yellow vest) immediately or call the stadium emergency line.`,
+      reasoning: 'Medical Bay is currently at only 10% occupancy — immediate assistance is available. West Side corridor is clear for fast access.',
+    };
+  }
+
+  // ── Prediction queries ──
+  if (text.includes('predict') || text.includes('will') || text.includes('next') || text.includes('soon') || text.includes('later') || text.includes('minutes')) {
+    const alerts = getActiveAlerts();
+    return {
+      text: `📊 <strong>AI Crowd Prediction (next 30 min):</strong><br><br>
+        • Gate A will likely reach <strong>95%+ capacity</strong> at half-time — avoid<br>
+        • Food Court A congestion expected to <strong>increase by 20%</strong><br>
+        • Gate B will remain <strong>below 60%</strong> — safe to use<br>
+        • Washroom South will stay <strong>under 40%</strong><br><br>
+        💡 <strong>Tip:</strong> Move to your destination now to beat the half-time rush!`,
+      reasoning: 'Predictive model based on historical match-day patterns and current crowd velocity. Gate A typically sees a 25% surge in the 5 minutes before half-time. AI confidence: 87%.',
+    };
+  }
+
+  // ── Merch queries ──
+  if (text.includes('merch') || text.includes('shop') || text.includes('buy') || text.includes('shirt') || text.includes('store')) {
+    return {
+      text: `👕 <strong>Merch Store</strong> is in the South-East corner of the stadium.<br><br>
+        Current wait: <strong>${getWaitTime('merch')} minutes</strong> (${crowdState['merch']?.pct}% occupancy)<br><br>
+        💡 Best time to visit: During the first 15 minutes of the second half when most fans are in their seats.`,
+      reasoning: `Merch Store occupancy is currently ${crowdState['merch']?.pct}%. Historical data shows occupancy drops by ~30% during active play periods.`,
+    };
+  }
+
+  // ── Greeting ──
+  if (text.includes('hello') || text.includes('hi') || text.includes('hey') || text.includes('good')) {
+    const venueLine = activeVenue
+      ? `I'm your AI assistant for <strong>${activeVenue.name}</strong> — ${activeVenue.event}.`
+      : `I'm your Smart Stadium AI assistant.`;
+    return {
+      text: `👋 Hello! Great to have you here today!<br><br>
+        ${venueLine}<br><br>
+        I'm monitoring all ${ZONES.length} zones in real-time. Currently, the stadium is at <strong>${getGlobalCrowdLevel().label}</strong> overall.<br><br>
+        How can I help you? Ask me about queues, navigation, crowd levels, or anything else!`,
+      reasoning: null,
+    };
+  }
+
+  // ── Venue query ──
+  if (text.includes('venue') || text.includes('stadium') || text.includes('which stadium') || text.includes('where am i')) {
+    if (!activeVenue) {
+      return { text: 'No venue is currently selected. Use the venue switcher in the top bar to choose your stadium.', reasoning: null };
+    }
+    return {
+      text: `You're currently at <strong>${activeVenue.name}</strong> in ${activeVenue.city}.<br><br>
+        📅 <strong>Event:</strong> ${activeVenue.event}<br>
+        🏟️ <strong>Capacity:</strong> ${activeVenue.capacity.toLocaleString()} seats<br>
+        🎯 <strong>Sport:</strong> ${activeVenue.sport}<br>
+        📊 <strong>Mode:</strong> ${activeVenue.eventMode}<br>
+        🔑 <strong>Key insight:</strong> ${activeVenue.signature || activeVenue.desc}<br><br>
+        ${activeVenue.desc}`,
+      reasoning: null,
+    };
+  }
+
+  // ── Default fallback ──
+  const global = getGlobalCrowdLevel();
+  const bestFood = getBestFacility('food');
+  const bestGate = getBestFacility('gate');
+  const venueCtx = activeVenue ? `at <strong>${activeVenue.name}</strong>` : '';
+  return {
+    text: `I'm not sure I understood that, but here's a quick update ${venueCtx}:<br><br>
+      📊 Overall crowd: <strong>${global.label}</strong><br>
+      🍔 Best food option: <strong>${bestFood?.name || 'Food Court B'}</strong> (${getWaitTime(bestFood?.id || 'food-b')} min wait)<br>
+      🚪 Best gate: <strong>${bestGate?.name || 'Gate B'}</strong><br><br>
+      Try asking: "Which gate is less crowded?" or "Where should I eat?"`,
+    reasoning: null,
+  };
+}
+
+// ── Escape HTML for user input ─────────────────────────────────
+function escapeHtml(text) {
+  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/**
+ * rewards.js — Gamification & Rewards System
+ * Rewards users for choosing less crowded paths
+ */
+
+const ACHIEVEMENTS = [
+  { id: 'first-nav',    name: 'Pathfinder',        desc: 'Used AI navigation for the first time',    icon: '🧭', pts: 20,  unlocked: true  },
+  { id: 'avoid-crowd',  name: 'Crowd Avoider',      desc: 'Chose a less crowded route 3 times',       icon: '🏃', pts: 50,  unlocked: true  },
+  { id: 'early-bird',   name: 'Early Bird',         desc: 'Arrived before peak crowd time',           icon: '🐦', pts: 30,  unlocked: false },
+  { id: 'food-smart',   name: 'Smart Snacker',      desc: 'Used queue predictor to find best food',   icon: '🍔', pts: 25,  unlocked: true  },
+  { id: 'chat-pro',     name: 'AI Whisperer',       desc: 'Asked the AI assistant 10 questions',      icon: '🤖', pts: 40,  unlocked: false },
+  { id: 'rush-hero',    name: 'Rush Hour Hero',     desc: 'Navigated safely during Match Day Rush',   icon: '⚡', pts: 75,  unlocked: false },
+  { id: 'safety-first', name: 'Safety Champion',    desc: 'Avoided all overcrowded zones in a match', icon: '🛡️', pts: 100, unlocked: false },
+  { id: 'explorer',     name: 'Stadium Explorer',   desc: 'Visited all sections of the stadium',      icon: '🗺️', pts: 60,  unlocked: false },
+];
+
+const LEVELS = [
+  { name: 'Rookie',      min: 0,   max: 100,  color: '#94a3b8' },
+  { name: 'Fan',         min: 100, max: 250,  color: '#10b981' },
+  { name: 'Supporter',   min: 250, max: 500,  color: '#3b82f6' },
+  { name: 'Ultras',      min: 500, max: 1000, color: '#8b5cf6' },
+  { name: 'Legend',      min: 1000,max: 9999, color: '#f59e0b' },
+];
+
+function getCurrentLevel() {
+  return LEVELS.find(l => rewardPoints >= l.min && rewardPoints < l.max) || LEVELS[0];
+}
+
+function getNextLevel() {
+  const idx = LEVELS.findIndex(l => rewardPoints >= l.min && rewardPoints < l.max);
+  return LEVELS[idx + 1] || null;
+}
+
+// ── Render rewards page ────────────────────────────────────────
+function renderRewards() {
+  const page = document.getElementById('page-rewards');
+  const level = getCurrentLevel();
+  const nextLevel = getNextLevel();
+  const xpPct = nextLevel
+    ? Math.round(((rewardPoints - level.min) / (nextLevel.min - level.min)) * 100)
+    : 100;
+
+  page.innerHTML = `
+    <div class="section-header">
+      <div class="section-title"><i class="fa fa-trophy"></i> Rewards & Achievements</div>
+      <span class="tag tag-purple"><i class="fa fa-star"></i> ${rewardPoints} pts</span>
+    </div>
+
+    <!-- Points Header -->
+    <div class="rewards-header">
+      <div class="rewards-points">${rewardPoints}</div>
+      <div class="rewards-level">Stadium Points</div>
+      <div style="margin-top:12px">
+        <span style="font-size:18px;font-weight:700;color:${level.color}">${level.name}</span>
+        ${nextLevel ? `<span class="text-muted text-sm"> → ${nextLevel.name}</span>` : ''}
+      </div>
+      <div class="xp-bar-wrap" style="max-width:300px;margin:12px auto 0">
+        <div class="xp-bar">
+          <div class="xp-fill" style="width:${xpPct}%"></div>
+        </div>
+        <div class="text-xs text-muted mt-8">
+          ${nextLevel ? `${rewardPoints} / ${nextLevel.min} pts to ${nextLevel.name}` : 'Max level reached!'}
+        </div>
+      </div>
+    </div>
+
+    <!-- How to earn -->
+    <div class="card mb-16">
+      <div class="card-title mb-12"><i class="fa fa-coins"></i> How to Earn Points</div>
+      <div class="grid-3">
+        ${[
+          { icon: 'fa-route', pts: '+5', label: 'Use AI Navigation' },
+          { icon: 'fa-robot', pts: '+2', label: 'Ask AI Assistant' },
+          { icon: 'fa-map',   pts: '+3', label: 'Check Heatmap' },
+          { icon: 'fa-clock', pts: '+3', label: 'Use Queue Predictor' },
+          { icon: 'fa-bolt',  pts: '+10', label: 'Check Rush Mode' },
+          { icon: 'fa-shield-halved', pts: '+15', label: 'Avoid Overcrowded Zone' },
+        ].map(e => `
+          <div class="card" style="padding:12px;text-align:center">
+            <i class="fa ${e.icon}" style="font-size:20px;color:var(--accent-cyan);margin-bottom:8px;display:block"></i>
+            <div class="font-bold text-green">${e.pts} pts</div>
+            <div class="text-xs text-muted mt-8">${e.label}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="section-header">
+      <div class="section-title" style="font-size:16px"><i class="fa fa-medal"></i> Achievements</div>
+      <span class="text-sm text-muted">${ACHIEVEMENTS.filter(a => a.unlocked).length}/${ACHIEVEMENTS.length} unlocked</span>
+    </div>
+    <div class="grid-2">
+      ${ACHIEVEMENTS.map(a => `
+        <div class="achievement-card ${a.unlocked ? 'unlocked' : ''}">
+          <div class="achievement-icon ${a.unlocked ? '' : 'locked'}">${a.icon}</div>
+          <div class="achievement-info">
+            <div class="achievement-name">${a.name} ${a.unlocked ? '✅' : '🔒'}</div>
+            <div class="achievement-desc">${a.desc}</div>
+          </div>
+          <div class="achievement-points">+${a.pts}</div>
+        </div>`).join('')}
+    </div>
+
+    <!-- Recent activity -->
+    ${rewardActions.length > 0 ? `
+    <div class="card mt-16">
+      <div class="card-title mb-12"><i class="fa fa-history"></i> Recent Activity</div>
+      <div class="activity-feed">
+        ${rewardActions.slice(-5).reverse().map(a => `
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--accent-green)"></div>
+            <div>
+              <div class="activity-text">+${a.pts} pts — ${a.reason}</div>
+              <div class="activity-time">${a.time}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>` : ''}
+  `;
+}
+
+/**
+ * dashboard.js — Main Dashboard Overview
+ * Shows key stats, alerts, and quick access to all features
+ */
+
+function renderDashboard() {
+  const page = document.getElementById('page-dashboard');
+  const global = getGlobalCrowdLevel();
+  const alerts = getActiveAlerts();
+  const bestFood = getBestFacility('food');
+  const bestGate = getBestFacility('gate');
+  const bestWash = getBestFacility('washroom');
+
+  // Compute stats
+  const highZones   = Object.values(crowdState).filter(s => s.level === 'high').length;
+  const medZones    = Object.values(crowdState).filter(s => s.level === 'medium').length;
+  const lowZones    = Object.values(crowdState).filter(s => s.level === 'low').length;
+  const avgWait     = Math.round(QUEUE_FACILITIES.reduce((s, f) => s + getWaitTime(f.id), 0) / QUEUE_FACILITIES.length);
+
+  page.innerHTML = `
+    <!-- Venue Banner -->
+    ${renderVenueBanner()}
+
+    <!-- Welcome Banner -->
+    <div style="background:linear-gradient(135deg,rgba(6,182,212,0.15),rgba(59,130,246,0.1));border:1px solid rgba(6,182,212,0.2);border-radius:var(--radius);padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-size:20px;font-weight:700">Welcome to Smart Stadium Assistant 🏟️</div>
+        <div class="text-sm text-muted mt-8">${activeVenue ? `${activeVenue.event} · ${activeVenue.city}` : 'Select a venue to get started'} · ${new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' })}</div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn btn-cyan" onclick="navigate('assistant', document.querySelector('[data-page=assistant]'))">
+          <i class="fa fa-robot"></i> Ask AI
+        </button>
+        <button class="btn btn-outline" onclick="navigate('heatmap', document.querySelector('[data-page=heatmap]'))">
+          <i class="fa fa-map"></i> View Map
+        </button>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="grid-4 mb-20">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(239,68,68,0.15);color:var(--crowd-high)">
+          <i class="fa fa-fire"></i>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">${highZones}</div>
+          <div class="stat-label">High Crowd Zones</div>
+          <div class="stat-change up">⚠️ Needs attention</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(16,185,129,0.15);color:var(--accent-green)">
+          <i class="fa fa-check-circle"></i>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">${lowZones}</div>
+          <div class="stat-label">Safe Zones</div>
+          <div class="stat-change down">✅ Clear to use</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(245,158,11,0.15);color:var(--accent-yellow)">
+          <i class="fa fa-clock"></i>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">${avgWait}<span style="font-size:14px;font-weight:400"> min</span></div>
+          <div class="stat-label">Avg Queue Wait</div>
+          <div class="stat-change up">↑ 3 min from last check</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(139,92,246,0.15);color:var(--accent-purple)">
+          <i class="fa fa-trophy"></i>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">${rewardPoints}</div>
+          <div class="stat-label">Your Points</div>
+          <div class="stat-change down">↑ Keep earning!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts + Quick Actions -->
+    <div class="grid-2 mb-20">
+      <!-- Active Alerts -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa fa-triangle-exclamation"></i> Active Alerts</div>
+          <span class="crowd-badge crowd-${alerts.length > 0 ? 'high' : 'low'}">${alerts.length} alerts</span>
+        </div>
+        ${alerts.length === 0
+          ? `<div class="alert alert-success"><i class="fa fa-check-circle"></i> No critical alerts — stadium is operating normally</div>`
+          : alerts.slice(0, 4).map(a => `
+            <div class="alert alert-danger">
+              <i class="fa fa-triangle-exclamation"></i>
+              <div>
+                <strong>${a.zone}</strong> is at ${a.pct}% capacity
+                <div style="font-size:11px;margin-top:3px">Avoid this area — use alternative routes</div>
+              </div>
+            </div>`).join('')}
+        <button class="btn btn-outline btn-sm w-full mt-12" onclick="navigate('heatmap', document.querySelector('[data-page=heatmap]'))">
+          <i class="fa fa-map"></i> View Full Heatmap
+        </button>
+      </div>
+
+      <!-- AI Recommendations -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa fa-robot"></i> AI Recommendations</div>
+          <span class="tag tag-blue">Live</span>
+        </div>
+        <div class="flex gap-12 mb-12">
+          <div class="stat-icon" style="background:rgba(16,185,129,0.1);color:var(--accent-green);width:36px;height:36px;font-size:15px;flex-shrink:0">
+            <i class="fa fa-utensils"></i>
+          </div>
+          <div>
+            <div class="text-sm font-bold">Best Food: ${bestFood?.name || 'Food Court B'}</div>
+            <div class="text-xs text-muted">${getWaitTime(bestFood?.id || 'food-b')} min wait · ${crowdState[bestFood?.id || 'food-b']?.pct}% full</div>
+          </div>
+        </div>
+        <div class="flex gap-12 mb-12">
+          <div class="stat-icon" style="background:rgba(59,130,246,0.1);color:var(--accent-blue);width:36px;height:36px;font-size:15px;flex-shrink:0">
+            <i class="fa fa-door-open"></i>
+          </div>
+          <div>
+            <div class="text-sm font-bold">Best Gate: ${bestGate?.name || 'Gate B'}</div>
+            <div class="text-xs text-muted">${crowdState[bestGate?.id || 'gate-b']?.pct}% occupancy · fastest entry</div>
+          </div>
+        </div>
+        <div class="flex gap-12">
+          <div class="stat-icon" style="background:rgba(6,182,212,0.1);color:var(--accent-cyan);width:36px;height:36px;font-size:15px;flex-shrink:0">
+            <i class="fa fa-restroom"></i>
+          </div>
+          <div>
+            <div class="text-sm font-bold">Best WC: ${bestWash?.name || 'Washroom South'}</div>
+            <div class="text-xs text-muted">${crowdState[bestWash?.id || 'wash-s']?.pct}% occupancy · no queue</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crowd Overview + Activity -->
+    <div class="grid-2">
+      <!-- Crowd by zone type -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa fa-chart-bar"></i> Crowd by Zone Type</div>
+        </div>
+        ${renderCrowdByType()}
+      </div>
+
+      <!-- Live Activity Feed -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa fa-rss"></i> Live Activity Feed</div>
+          <span class="live-dot"></span>
+        </div>
+        <div class="activity-feed">
+          ${renderActivityFeed()}
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="card mt-20">
+      <div class="card-title mb-16"><i class="fa fa-bolt"></i> Quick Actions</div>
+      <div class="grid-4">
+        ${[
+          { icon: 'fa-map-location-dot', label: 'Crowd Heatmap',   page: 'heatmap',    color: 'var(--accent-red)' },
+          { icon: 'fa-clock',            label: 'Queue Times',      page: 'queue',      color: 'var(--accent-yellow)' },
+          { icon: 'fa-route',            label: 'Get Directions',   page: 'navigation', color: 'var(--accent-cyan)' },
+          { icon: 'fa-robot',            label: 'Ask AI',           page: 'assistant',  color: 'var(--accent-purple)' },
+        ].map(a => `
+          <div class="card" style="cursor:pointer;text-align:center;padding:20px;border-color:transparent;background:var(--bg-secondary)"
+            onclick="navigate('${a.page}', document.querySelector('[data-page=${a.page}]'))"
+            onmouseover="this.style.borderColor='${a.color}'" onmouseout="this.style.borderColor='transparent'">
+            <i class="fa ${a.icon}" style="font-size:28px;color:${a.color};margin-bottom:10px;display:block"></i>
+            <div class="text-sm font-bold">${a.label}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ── Venue banner ──────────────────────────────────────────────
+function renderVenueBanner() {
+  if (!activeVenue) {
+    return `<div style="background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);border-radius:var(--radius);padding:14px 20px;margin-bottom:20px;font-size:13px;color:var(--text-secondary)">
+      <i class="fa fa-location-dot" style="color:var(--accent-cyan)"></i>
+      No venue selected — <a href="#" onclick="showWelcomeScreen()" style="color:var(--accent-cyan)">select a venue</a> to get personalised insights.
+    </div>`;
+  }
+  const v = activeVenue;
+  const sportLabel = v.sport || '';
+  return `
+    <div class="venue-banner" style="background:${v.color}0d;border-color:${v.color}33;margin-bottom:20px">
+      <div class="venue-banner-left">
+        <span class="venue-banner-emoji">${v.emoji}</span>
+        <div>
+          <div class="venue-banner-name">Currently Viewing: ${v.name}</div>
+          <div class="venue-banner-event">${v.event} · ${v.city}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:3px">${v.desc || ''}</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-8">
+        <span class="venue-banner-mode" style="background:${v.color}22;color:${v.color}">
+          <span class="live-dot" style="background:${v.color}"></span>
+          ${v.eventMode}
+        </span>
+        <span style="font-size:11px;padding:3px 8px;border-radius:10px;background:var(--bg-card);color:var(--text-secondary)">
+          ${sportLabel}
+        </span>
+        <button class="btn btn-outline btn-sm" onclick="showWelcomeScreen()">
+          <i class="fa fa-repeat"></i> Change
+        </button>
+      </div>
+    </div>`;
+}
+
+// ── Crowd by zone type ─────────────────────────────────────────
+function renderCrowdByType() {
+  const types = [
+    { key: 'gate',     label: 'Gates',       ids: ['gate-a','gate-b','gate-c','gate-d'] },
+    { key: 'food',     label: 'Food Courts', ids: ['food-a','food-b','food-c'] },
+    { key: 'washroom', label: 'Washrooms',   ids: ['wash-n','wash-s','wash-e'] },
+    { key: 'seating',  label: 'Seating',     ids: ['section-a','section-b'] },
+  ];
+
+  return types.map(t => {
+    const avg = Math.round(t.ids.reduce((s, id) => s + (crowdState[id]?.pct || 0), 0) / t.ids.length);
+    const level = avg >= 70 ? 'high' : avg >= 40 ? 'medium' : 'low';
+    return `
+      <div style="margin-bottom:14px">
+        <div class="flex items-center justify-between mb-8">
+          <span class="text-sm">${t.label}</span>
+          <span class="crowd-badge crowd-${level}">${avg}%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill progress-${level}" style="width:${avg}%"></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Activity feed ──────────────────────────────────────────────
+function renderActivityFeed() {
+  const vName = activeVenue ? activeVenue.name : 'Stadium';
+  const items = [
+    { color: 'var(--accent-red)',    text: `Gate A reached ${crowdState['gate-a']?.pct}% capacity at ${vName}`,  time: '2 min ago' },
+    { color: 'var(--accent-green)',  text: `AI routed 47 fans to Gate B (less crowded)`,                         time: '4 min ago' },
+    { color: 'var(--accent-yellow)', text: `Food Court A queue increased to ${getWaitTime('food-a')} min`,       time: '6 min ago' },
+    { color: 'var(--accent-cyan)',   text: `Washroom South cleared — now at ${crowdState['wash-s']?.pct}%`,      time: '9 min ago' },
+    { color: 'var(--accent-purple)', text: `${rewardPoints} reward points earned by attendees today`,            time: '12 min ago' },
+    { color: 'var(--accent-green)',  text: `AI predicted rush — alerts sent to 200+ users at ${vName}`,         time: '15 min ago' },
+  ];
+
+  return items.map(item => `
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${item.color}"></div>
+      <div>
+        <div class="activity-text">${item.text}</div>
+        <div class="activity-time">${item.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+/**
+ * app.js — Main Application Controller
+ * Handles routing, 3-step onboarding, notifications, toasts, and auto-refresh
+ */
+
+// ── Current page ───────────────────────────────────────────────
+let currentPage = 'dashboard';
+
+// ── Onboarding state ───────────────────────────────────────────
+let _obSportId   = null;   // selected sport in onboarding
+let _obStadiumId = null;   // selected stadium in onboarding
+
+// ── Page renderers ─────────────────────────────────────────────
+const PAGE_RENDERERS = {
+  dashboard:  renderDashboard,
+  heatmap:    renderHeatmap,
+  queue:      renderQueue,
+  navigation: renderNavigation,
+  assistant:  renderAssistant,
+  rewards:    renderRewards,
+};
+
+const PAGE_TITLES = {
+  dashboard:  'Dashboard',
+  heatmap:    'Crowd Heatmap',
+  queue:      'Queue Predictor',
+  navigation: 'Navigation',
+  assistant:  'AI Assistant',
+  rewards:    'Rewards',
+};
+
+// ── Navigate ───────────────────────────────────────────────────
+function navigate(page, linkEl) {
+  if (currentPage === page) return;
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`)?.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  if (linkEl) linkEl.classList.add('active');
+  else document.querySelector(`[data-page="${page}"]`)?.classList.add('active');
+
+  const titleEl = document.getElementById('page-title');
+  if (titleEl) titleEl.textContent = PAGE_TITLES[page] || page;
+
+  currentPage = page;
+  PAGE_RENDERERS[page]?.();
+
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar')?.classList.remove('mobile-open');
+    document.getElementById('overlay')?.classList.remove('active');
+  }
+  addRewardPoints(1, `Visited ${PAGE_TITLES[page]}`);
+}
+
+// ── Sidebar toggle ─────────────────────────────────────────────
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const main    = document.getElementById('main-content');
+  const overlay = document.getElementById('overlay');
+  if (window.innerWidth <= 768) {
+    sidebar?.classList.toggle('mobile-open');
+    overlay?.classList.toggle('active');
+  } else {
+    sidebar?.classList.toggle('collapsed');
+    main?.classList.toggle('expanded');
+  }
+}
+
+// ── Notification banner ────────────────────────────────────────
+function showNotification(text) {
+  const banner = document.getElementById('notification-banner');
+  const textEl = document.getElementById('notification-text');
+  if (banner && textEl) { textEl.textContent = text; banner.classList.remove('hidden'); }
+}
+function dismissNotification() {
+  document.getElementById('notification-banner')?.classList.add('hidden');
+}
+
+// ── Toast ──────────────────────────────────────────────────────
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  const iconMap  = { info: 'fa-circle-info', success: 'fa-check-circle', warning: 'fa-triangle-exclamation', danger: 'fa-times-circle' };
+  const colorMap = { info: 'var(--accent-cyan)', success: 'var(--accent-green)', warning: 'var(--accent-yellow)', danger: 'var(--accent-red)' };
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `
+    <i class="fa ${iconMap[type] || iconMap.info} toast-icon" style="color:${colorMap[type]}"></i>
+    <span>${message}</span>
+    <button class="toast-close" onclick="this.parentElement.remove()"><i class="fa fa-times"></i></button>`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.classList.add('fade-out'); setTimeout(() => toast.remove(), 300); }, 4000);
+}
+
+// ── Global crowd badge ─────────────────────────────────────────
+function updateGlobalBadge() {
+  const global = getGlobalCrowdLevel();
+  const badge  = document.getElementById('global-crowd-badge');
+  const text   = document.getElementById('global-crowd-text');
+  if (text) text.textContent = global.label;
+  if (badge) {
+    badge.className = 'crowd-level-badge';
+    badge.style.background  = `${global.color}22`;
+    badge.style.color       = global.color;
+    badge.style.borderColor = `${global.color}44`;
+  }
+}
+
+// ── Clock ──────────────────────────────────────────────────────
+function updateClock() {
+  const el = document.getElementById('time-display');
+  if (el) el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+// ── Auto-refresh ───────────────────────────────────────────────
+function startAutoRefresh() {
+  setInterval(() => {
+    simulateCrowdUpdate(rushModeActive);
+    updateGlobalBadge();
+    PAGE_RENDERERS[currentPage]?.();
+    const alerts = getActiveAlerts();
+    if (alerts.length > 0 && Math.random() > 0.6) {
+      const a = alerts[Math.floor(Math.random() * alerts.length)];
+      const prefix = activeVenue ? `${activeVenue.name}: ` : '';
+      showToast(`⚠️ ${prefix}${a.zone} is now at ${a.pct}% capacity`, 'warning');
+    }
+  }, 30000);
+}
+
+// ── Predictive alerts ──────────────────────────────────────────
+function startPredictiveAlerts() {
+  let idx = 0;
+  const generic = [
+    '🔮 AI Prediction: Gate A will reach 95% in ~10 min — consider using Gate B',
+    '📊 Food Court A queue growing — Food Court B recommended (5 min wait)',
+    '⚡ Half-time approaching — expect 30% crowd surge in concourses',
+    '✅ Washroom South is clear — best time to visit now',
+    '🧭 AI suggests moving to your seat now to avoid corridor congestion',
+  ];
+  setInterval(() => {
+    const note = getVenuePredictiveNote();
+    showToast((idx === 0 && note) ? `🔮 ${note}` : generic[idx % generic.length], 'info');
+    idx++;
+  }, 45000);
+}
+
+// ── Venue dropdown toggle ──────────────────────────────────────
+function toggleVenueDropdown() {
+  const menu = document.getElementById('venue-dropdown-menu');
+  const btn  = document.getElementById('venue-switcher-btn');
+  if (!menu) return;
+  const isHidden = menu.classList.contains('hidden');
+  menu.classList.toggle('hidden', !isHidden);
+  btn?.classList.toggle('open', isHidden);
+  if (isHidden) {
+    setTimeout(() => document.addEventListener('click', _closeDropdownOutside, { once: true }), 10);
+  }
+}
+function _closeDropdownOutside(e) {
+  const sw = document.getElementById('venue-switcher');
+  if (sw && !sw.contains(e.target)) {
+    document.getElementById('venue-dropdown-menu')?.classList.add('hidden');
+    document.getElementById('venue-switcher-btn')?.classList.remove('open');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  3-STEP ONBOARDING FLOW
+// ══════════════════════════════════════════════════════════════
+
+function showOnboardingFlow() {
+  const overlay = document.getElementById('welcome-overlay');
+  if (!overlay) return;
+  _obSportId   = null;
+  _obStadiumId = null;
+  overlay.innerHTML = `<div class="onboarding-overlay" id="ob-overlay">${_renderStep1()}</div>`;
+}
+
+// ── Step progress bar HTML ─────────────────────────────────────
+function _progressBar(activeStep) {
+  const steps = ['Sport', 'Stadium', 'Dashboard'];
+  const dots = steps.map((label, i) => {
+    const n = i + 1;
+    const cls = n < activeStep ? 'done' : n === activeStep ? 'active' : '';
+    const inner = n < activeStep ? '<i class="fa fa-check" style="font-size:10px"></i>' : n;
+    return `
+      <div class="ob-step-dot-wrap">
+        <div class="ob-step-dot ${cls}">${inner}<span class="ob-step-label">${label}</span></div>
+      </div>
+      ${i < steps.length - 1 ? `<div class="ob-step-line ${n < activeStep ? 'done' : ''}"></div>` : ''}`;
+  }).join('');
+  return `<div class="ob-progress" style="margin-bottom:36px">${dots}</div>`;
+}
+
+// ── STEP 1: Sport selection ────────────────────────────────────
+function _renderStep1() {
+  const cards = Object.values(SPORTS).map(s => `
+    <div class="sport-card" id="sc-${s.id}" onclick="_selectSport('${s.id}')">
+      <div class="sport-card-check" style="background:${s.color}"><i class="fa fa-check"></i></div>
+      <span class="sport-card-emoji">${s.emoji}</span>
+      <div class="sport-card-label">${s.label}</div>
+      <div class="sport-card-desc">${s.desc}</div>
+    </div>`).join('');
+
+  return `
+    <div class="onboarding-step" id="ob-step">
+      <div class="ob-brand">
+        <div class="ob-brand-icon"><i class="fa fa-shield-halved"></i></div>
+        <div>
+          <div class="ob-brand-name">StadiumAI</div>
+          <div class="ob-brand-sub">Smart Stadium Assistant</div>
+        </div>
+      </div>
+      ${_progressBar(1)}
+      <div class="ob-heading">
+        <div class="ob-title">What event are you attending?</div>
+        <div class="ob-sub">Select your sport or event type to get personalised AI-powered insights</div>
+      </div>
+      <div class="sport-grid">${cards}</div>
+      <button class="ob-continue-btn" id="ob-btn" disabled onclick="_goToStep2()">
+        <i class="fa fa-arrow-right"></i> Continue
+      </button>
+    </div>`;
+}
+
+// ── STEP 2: Stadium selection ──────────────────────────────────
+function _renderStep2(sportId) {
+  const sport    = SPORTS[sportId];
+  const stadiums = STADIUMS_BY_SPORT[sportId] || [];
+
+  const cards = stadiums.map(s => `
+    <div class="stadium-card" id="stc-${s.id}" onclick="_selectStadium('${s.id}')">
+      <div class="stadium-card-check" style="background:${s.color}"><i class="fa fa-check"></i></div>
+      <div class="stadium-card-top">
+        <div class="stadium-card-name">${s.name}</div>
+        <div class="stadium-card-capacity">${(s.capacity/1000).toFixed(0)}K seats</div>
+      </div>
+      <div class="stadium-card-city"><i class="fa fa-location-dot" style="font-size:10px"></i> ${s.city}</div>
+      <div class="stadium-card-event">${s.event}</div>
+      <div class="stadium-card-desc">${s.desc}</div>
+      <div class="stadium-card-signature" style="background:${s.color}18;color:${s.color}">
+        ${s.signature}
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="onboarding-step" id="ob-step">
+      <div class="ob-brand">
+        <div class="ob-brand-icon"><i class="fa fa-shield-halved"></i></div>
+        <div>
+          <div class="ob-brand-name">StadiumAI</div>
+          <div class="ob-brand-sub">Smart Stadium Assistant</div>
+        </div>
+      </div>
+      ${_progressBar(2)}
+      <button class="ob-back-btn" onclick="_goToStep1()">
+        <i class="fa fa-arrow-left"></i> Back
+      </button>
+      <div class="ob-heading">
+        <div class="ob-title">Choose your stadium</div>
+        <div class="ob-sub">
+          <span class="ob-sport-badge" style="background:${sport.color}18;color:${sport.color};border-color:${sport.color}44">
+            ${sport.emoji} ${sport.label}
+          </span>
+          &nbsp;Select a venue to load personalised crowd data
+        </div>
+      </div>
+      <div class="stadium-grid">${cards}</div>
+      <button class="ob-continue-btn" id="ob-btn" disabled onclick="_goToDashboard()">
+        <i class="fa fa-arrow-right"></i> Enter Stadium
+      </button>
+    </div>`;
+}
+
+// ── Sport card click ───────────────────────────────────────────
+window._selectSport = function(sportId) {
+  _obSportId = sportId;
+  const sport = SPORTS[sportId];
+  document.querySelectorAll('.sport-card').forEach(c => {
+    c.classList.remove('selected');
+    c.style.borderColor = '';
+    c.style.boxShadow   = '';
+  });
+  const card = document.getElementById(`sc-${sportId}`);
+  if (card) {
+    card.classList.add('selected');
+    card.style.borderColor = sport.color;
+    card.style.boxShadow   = `0 0 0 3px ${sport.color}33, 0 8px 24px rgba(0,0,0,0.25)`;
+  }
+  const btn = document.getElementById('ob-btn');
+  if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa fa-arrow-right"></i> Continue with ${sport.label}`; }
+};
+
+// ── Stadium card click ─────────────────────────────────────────
+window._selectStadium = function(stadiumId) {
+  _obStadiumId = stadiumId;
+  const stadiums = STADIUMS_BY_SPORT[_obSportId] || [];
+  const stadium  = stadiums.find(s => s.id === stadiumId);
+  if (!stadium) return;
+
+  document.querySelectorAll('.stadium-card').forEach(c => {
+    c.classList.remove('selected');
+    c.style.borderColor = '';
+    c.style.boxShadow   = '';
+  });
+  const card = document.getElementById(`stc-${stadiumId}`);
+  if (card) {
+    card.classList.add('selected');
+    card.style.borderColor = stadium.color;
+    card.style.boxShadow   = `0 0 0 3px ${stadium.color}33, 0 8px 24px rgba(0,0,0,0.25)`;
+  }
+  const btn = document.getElementById('ob-btn');
+  if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa fa-door-open"></i> Enter ${stadium.name}`; }
+};
+
+// ── Step transitions ───────────────────────────────────────────
+window._goToStep2 = function() {
+  if (!_obSportId) return;
+  _animateStepOut(() => {
+    document.getElementById('ob-overlay').innerHTML = _renderStep2(_obSportId);
+  });
+};
+
+window._goToStep1 = function() {
+  _obStadiumId = null;
+  _animateStepOut(() => {
+    document.getElementById('ob-overlay').innerHTML = _renderStep1();
+    // Re-select sport if already chosen
+    if (_obSportId) {
+      const sport = SPORTS[_obSportId];
+      const card  = document.getElementById(`sc-${_obSportId}`);
+      if (card) {
+        card.classList.add('selected');
+        card.style.borderColor = sport.color;
+        card.style.boxShadow   = `0 0 0 3px ${sport.color}33`;
+      }
+      const btn = document.getElementById('ob-btn');
+      if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa fa-arrow-right"></i> Continue with ${sport.label}`; }
+    }
+  });
+};
+
+window._goToDashboard = function() {
+  if (!_obSportId || !_obStadiumId) return;
+
+  // Apply venue
+  applyVenue(_obStadiumId, _obSportId);
+  buildVenueDropdown();
+  updateSidebarVenueName();
+
+  // Animate overlay out
+  const inner = document.getElementById('ob-overlay');
+  if (inner) inner.classList.add('hiding');
+
+  setTimeout(() => {
+    const overlay = document.getElementById('welcome-overlay');
+    if (overlay) overlay.innerHTML = '';
+  }, 450);
+
+  renderDashboard();
+  updateGlobalBadge();
+
+  const venue = activeVenue;
+  setTimeout(() => showToast(`${venue.emoji} Welcome to ${venue.name}! AI is monitoring all zones.`, 'success'), 500);
+  setTimeout(() => {
+    if (venue.alerts?.length > 0) showNotification(`${venue.emoji} ${venue.alerts[0]}`);
+  }, 1800);
+};
+
+function _animateStepOut(callback) {
+  const step = document.getElementById('ob-step');
+  if (step) {
+    step.classList.add('step-out');
+    setTimeout(callback, 220);
+  } else {
+    callback();
+  }
+}
+
+// ── Re-show onboarding (from "Change" button) ──────────────────
+function showWelcomeScreen() {
+  resetVenueSelection(); // defined in venue.js — clears storage + calls showOnboardingFlow
+}
+
+// ── Init ───────────────────────────────────────────────────────
+function initApp() {
+  // Mobile overlay
+  const mobileOverlay = document.createElement('div');
+  mobileOverlay.id = 'overlay';
+  mobileOverlay.className = 'overlay-backdrop';
+  mobileOverlay.onclick = toggleSidebar;
+  document.body.appendChild(mobileOverlay);
+
+  // Toast container
+  const toastContainer = document.createElement('div');
+  toastContainer.id = 'toast-container';
+  toastContainer.className = 'toast-container';
+  document.body.appendChild(toastContainer);
+
+  // Extra CSS
+  ['css/heatmap.css', 'css/components.css'].forEach(href => {
+    if (!document.querySelector(`link[href="${href}"]`)) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = href;
+      document.head.appendChild(link);
+    }
+  });
+
+  // Restore saved selection
+  loadSelectionFromStorage();
+
+  if (activeVenue) {
+    // Returning user — skip onboarding
+    applyVenue(activeVenue);
+    buildVenueDropdown();
+    updateSidebarVenueName();
+    renderDashboard();
+    setTimeout(() => showToast(`${activeVenue.emoji} Welcome back to ${activeVenue.name}!`, 'success'), 700);
+    setTimeout(() => {
+      const alerts = getActiveAlerts();
+      if (alerts.length > 0) showNotification(`⚠️ ${alerts[0].zone} is at ${alerts[0].pct}% capacity — consider an alternative route`);
+    }, 2500);
+  } else {
+    // New user — show 3-step onboarding
+    showOnboardingFlow();
+    renderDashboard(); // render behind overlay
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+  updateGlobalBadge();
+  startAutoRefresh();
+  startPredictiveAlerts();
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+
+  </script>
 </body>
 </html>

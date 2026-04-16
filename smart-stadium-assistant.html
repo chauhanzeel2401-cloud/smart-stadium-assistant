@@ -6,7 +6,6 @@
   <title>Smart Stadium Assistant</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
-/* === css/styles.css === */
 /* ============================================
    Smart Stadium Assistant - Main Styles
    ============================================ */
@@ -519,7 +518,6 @@ body {
 }
 .overlay-backdrop.active { display: block; }
 
-/* === css/heatmap.css === */
 /* ============================================
    Heatmap Page Styles
    ============================================ */
@@ -681,7 +679,6 @@ body {
 .prediction-bar-wrap { flex: 1; }
 .prediction-label { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
 
-/* === css/assistant.css === */
 /* ============================================
    AI Assistant Chat Styles
    ============================================ */
@@ -920,7 +917,6 @@ body {
 }
 .chat-send-btn:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(6,182,212,0.4); }
 
-/* === css/components.css === */
 /* ============================================
    Queue, Navigation, Rewards, Dashboard Components
    ============================================ */
@@ -1266,7 +1262,6 @@ body {
   padding: 2px 4px;
 }
 
-/* === css/venue.css === */
 /* ============================================
    Venue Onboarding Flow — 3-Step UI
    ============================================ */
@@ -1743,24 +1738,21 @@ body {
 </head>
 <body>
 
-  <!-- Welcome / Venue Selection Overlay -->
   <div id="welcome-overlay"></div>
 
-  <!-- Notification Banner -->
   <div id="notification-banner" class="notification-banner hidden">
     <i class="fa fa-bell"></i>
     <span id="notification-text"></span>
     <button onclick="dismissNotification()"><i class="fa fa-times"></i></button>
   </div>
 
-  <!-- Sidebar Navigation -->
   <nav class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <div class="logo">
         <i class="fa fa-shield-halved"></i>
         <span>StadiumAI</span>
       </div>
-      <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">
         <i class="fa fa-bars"></i>
       </button>
     </div>
@@ -1793,9 +1785,7 @@ body {
     </div>
   </nav>
 
-  <!-- Main Content -->
   <main class="main-content" id="main-content">
-    <!-- Top Bar -->
     <header class="topbar">
       <div class="topbar-left">
         <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
@@ -1806,7 +1796,6 @@ body {
           <i class="fa fa-futbol"></i>
           <span>Select a Venue</span>
         </div>
-        <!-- Venue Switcher -->
         <div class="venue-switcher" id="venue-switcher">
           <button class="venue-switcher-btn" id="venue-switcher-btn" onclick="toggleVenueDropdown()">
             <i class="fa fa-location-dot"></i>
@@ -1823,7 +1812,6 @@ body {
       </div>
     </header>
 
-    <!-- Pages -->
     <div class="page active" id="page-dashboard"></div>
     <div class="page" id="page-heatmap"></div>
     <div class="page" id="page-queue"></div>
@@ -1833,7 +1821,6 @@ body {
   </main>
 
   <script>
-// === js/data.js ===
 /**
  * data.js — Central data store for Smart Stadium Assistant
  * Simulates real-time stadium data (crowd, queues, zones, etc.)
@@ -2045,7 +2032,6 @@ function addRewardPoints(pts, reason) {
   rewardActions.push({ pts, reason, time: new Date().toLocaleTimeString() });
 }
 
-// === js/venue.js ===
 /**
  * venue.js — Sport-Based Venue Selection Flow
  * Step 1: Sport selection  →  Step 2: Stadium selection  →  Step 3: Dashboard
@@ -2342,12 +2328,22 @@ let activeSport  = null;   // sport id string
 let activeVenue  = null;   // full venue object
 
 // ── localStorage persistence ───────────────────────────────────
+const SSA_VERSION = 'v3'; // bump this to force re-onboarding for all users
+
 function loadSelectionFromStorage() {
   try {
+    // If version doesn't match, wipe everything → show onboarding
+    const savedVersion = localStorage.getItem('ssa_version');
+    if (savedVersion !== SSA_VERSION) {
+      localStorage.removeItem('ssa_sport');
+      localStorage.removeItem('ssa_venue_id');
+      localStorage.removeItem('ssa_venue');
+      localStorage.setItem('ssa_version', SSA_VERSION);
+      return; // activeVenue stays null → onboarding shows
+    }
+
     const sport   = localStorage.getItem('ssa_sport');
     const venueId = localStorage.getItem('ssa_venue_id');
-    // Also clear old single-key format from previous version
-    localStorage.removeItem('ssa_venue');
     if (sport && SPORTS[sport]) activeSport = sport;
     if (sport && venueId) {
       const list = STADIUMS_BY_SPORT[sport] || [];
@@ -2359,6 +2355,7 @@ function loadSelectionFromStorage() {
 
 function saveSelectionToStorage(sportId, venueId) {
   try {
+    localStorage.setItem('ssa_version',  SSA_VERSION);
     localStorage.setItem('ssa_sport',    sportId);
     localStorage.setItem('ssa_venue_id', venueId);
   } catch (e) {}
@@ -2498,7 +2495,6 @@ function updateSidebarVenueName() {
   if (el && activeVenue) el.textContent = activeVenue.name;
 }
 
-// === js/heatmap.js ===
 /**
  * heatmap.js — Crowd Heatmap Dashboard
  * Renders the stadium layout with crowd density overlays
@@ -2728,7 +2724,6 @@ function toggleRushMode() {
   updateGlobalBadge();
 }
 
-// === js/queue.js ===
 /**
  * queue.js — Smart Queue Time Predictor
  * Displays estimated wait times for all facilities
@@ -2896,7 +2891,6 @@ function generateQueueInsight() {
   return parts.join('. ') + '. AI analysis updates every 30 seconds based on real-time crowd flow data.';
 }
 
-// === js/navigation.js ===
 /**
  * navigation.js — Intelligent Navigation System
  * Provides AI-driven route suggestions inside the stadium
@@ -3096,7 +3090,6 @@ function swapLocations() {
   renderNavigation();
 }
 
-// === js/assistant.js ===
 /**
  * assistant.js — AI Chat Assistant
  * Handles the chatbot UI and simulated AI responses
@@ -3566,7 +3559,6 @@ function escapeHtml(text) {
   return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-// === js/rewards.js ===
 /**
  * rewards.js — Gamification & Rewards System
  * Rewards users for choosing less crowded paths
@@ -3688,7 +3680,6 @@ function renderRewards() {
   `;
 }
 
-// === js/dashboard.js ===
 /**
  * dashboard.js — Main Dashboard Overview
  * Shows key stats, alerts, and quick access to all features
@@ -3956,7 +3947,6 @@ function renderActivityFeed() {
     </div>`).join('');
 }
 
-// === js/app.js ===
 /**
  * app.js — Main Application Controller
  * Handles routing, 3-step onboarding, notifications, toasts, and auto-refresh

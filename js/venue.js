@@ -294,12 +294,22 @@ let activeSport  = null;   // sport id string
 let activeVenue  = null;   // full venue object
 
 // ── localStorage persistence ───────────────────────────────────
+const SSA_VERSION = 'v3'; // bump this to force re-onboarding for all users
+
 function loadSelectionFromStorage() {
   try {
+    // If version doesn't match, wipe everything → show onboarding
+    const savedVersion = localStorage.getItem('ssa_version');
+    if (savedVersion !== SSA_VERSION) {
+      localStorage.removeItem('ssa_sport');
+      localStorage.removeItem('ssa_venue_id');
+      localStorage.removeItem('ssa_venue');
+      localStorage.setItem('ssa_version', SSA_VERSION);
+      return; // activeVenue stays null → onboarding shows
+    }
+
     const sport   = localStorage.getItem('ssa_sport');
     const venueId = localStorage.getItem('ssa_venue_id');
-    // Also clear old single-key format from previous version
-    localStorage.removeItem('ssa_venue');
     if (sport && SPORTS[sport]) activeSport = sport;
     if (sport && venueId) {
       const list = STADIUMS_BY_SPORT[sport] || [];
@@ -311,6 +321,7 @@ function loadSelectionFromStorage() {
 
 function saveSelectionToStorage(sportId, venueId) {
   try {
+    localStorage.setItem('ssa_version',  SSA_VERSION);
     localStorage.setItem('ssa_sport',    sportId);
     localStorage.setItem('ssa_venue_id', venueId);
   } catch (e) {}
