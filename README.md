@@ -1,84 +1,89 @@
 # 🏟️ Smart Stadium Assistant
 
-An AI-powered web application that enhances the physical event experience at large-scale venues using real-time crowd simulation and intelligent decision-making.
+> **AI-powered crowd management, navigation & queue prediction for large-scale venues**
 
 ---
 
-## 🎯 Overview
+## ⚡ One-Click Access for Judges
 
-Smart Stadium Assistant helps attendees navigate stadiums safely and efficiently by providing:
-- Live crowd density heatmaps
-- AI-driven queue time predictions
-- Intelligent route navigation
-- A conversational AI assistant
-- A gamified rewards system
-
----
-
-## ✨ Features
-
-### 🗺 Crowd Heatmap
-- Interactive SVG stadium map with animated crowd density overlays
-- Color-coded zones: 🔴 High · 🟡 Medium · 🟢 Low
-- 30-minute crowd forecast per zone
-- **Match Day Rush Mode** — simulates peak congestion
-- Auto-refreshes every 30 seconds
-
-### ⏱ Smart Queue Predictor
-- Real-time wait times for food stalls, washrooms, and gates
-- AI-recommended best option per category
-- Filter by facility type
-- Dynamic wait time calculation based on crowd density
-
-### 🧭 Intelligent Navigation
-- Route planner with from/to location selector
-- Pre-defined optimised routes with step-by-step guidance
-- AI reasoning panel explaining route choices
-- Quick route shortcuts for common journeys
-- Crowd-aware navigation tips
-
-### 🤖 AI Chat Assistant
-- Natural language chatbot with contextual stadium awareness
-- Answers questions about washrooms, gates, food, navigation, safety
-- Shows AI reasoning behind every recommendation
-- Quick suggestion chips for common queries
-- Live context panel with current crowd data
-
-### 🏆 Rewards & Gamification
-- Points earned for using AI features and choosing less crowded paths
-- Level progression: Rookie → Fan → Supporter → Ultras → Legend
-- 8 unlockable achievements
-- Activity feed tracking recent point earnings
-
----
-
-## 🤖 How AI Is Used
-
-The application simulates AI-driven decision making through:
-
-1. **Crowd Analysis** — Continuously evaluates all 15 stadium zones and identifies congestion patterns
-2. **Predictive Modelling** — Forecasts crowd levels 30 minutes ahead using simulated trend data
-3. **Route Optimisation** — Selects paths that minimise congestion exposure based on real-time zone occupancy
-4. **Queue Intelligence** — Calculates wait times from crowd density and recommends the fastest option
-5. **Natural Language Understanding** — Parses user queries and maps them to relevant stadium data
-6. **Proactive Alerts** — Pushes notifications when zones approach critical capacity
-
-All AI logic runs client-side in JavaScript — no backend required.
-
----
-
-## 🚀 Setup
-
-1. Clone or download this repository
-2. Open `index.html` in any modern browser
-3. No build step, no dependencies, no server required
-
-```bash
-# Optional: serve with a local server
-npx serve smart-stadium-assistant
-# or
-python3 -m http.server 8080 --directory smart-stadium-assistant
+### Option 1 — Open the single HTML file (zero setup, works offline)
 ```
+smart-stadium-assistant.html   ← double-click this file in Finder
+```
+No server. No install. No internet needed (except Font Awesome icons).  
+Just double-click **`smart-stadium-assistant.html`** and it opens in your browser instantly.
+
+---
+
+### Option 2 — Run locally with the live server (already running)
+```
+http://localhost:8080
+```
+The Python server is already started. Just open the link above.
+
+---
+
+### Option 3 — Deploy to GitHub Pages (permanent public URL)
+
+**Step 1:** Get a GitHub Personal Access Token  
+→ https://github.com/settings/tokens/new  
+→ Check the **`repo`** scope → Generate → Copy
+
+**Step 2:** Run one command in your terminal:
+```bash
+bash deploy.sh YOUR_GITHUB_USERNAME YOUR_TOKEN
+```
+
+**Step 3:** Your live URL will be:
+```
+https://YOUR_USERNAME.github.io/smart-stadium-assistant/
+```
+
+---
+
+## 🎯 What This App Does
+
+Smart Stadium Assistant helps event attendees navigate large venues safely and efficiently using AI-driven insights and real-time crowd simulation.
+
+### 3-Step Onboarding Flow
+1. **Select Sport** — Cricket / IPL / Football / Concert
+2. **Choose Stadium** — 10 real Indian venues with unique crowd profiles
+3. **Enter Dashboard** — Personalised AI insights load instantly
+
+### Core Features
+
+| Feature | Description |
+|---|---|
+| 🗺 Crowd Heatmap | Animated SVG stadium map with live density overlays |
+| ⏱ Queue Predictor | Real-time wait times for food, washrooms & gates |
+| 🧭 AI Navigation | Step-by-step routes avoiding congested zones |
+| 🤖 AI Chat Assistant | Natural language Q&A with venue-specific context |
+| 🏆 Rewards System | Points & achievements for smart crowd choices |
+| 🔔 Smart Alerts | Predictive notifications before congestion peaks |
+
+### 10 Real Indian Stadiums
+- **Cricket:** Wankhede (Mumbai), Narendra Modi (Ahmedabad), Eden Gardens (Kolkata), Chinnaswamy (Bangalore)
+- **IPL:** Wankhede IPL, Chinnaswamy IPL, Eden Gardens IPL
+- **Football:** Salt Lake (Kolkata), JLN Delhi, Fatorda (Goa)
+- **Concert:** DY Patil (Navi Mumbai), JLN Concert, Generic Arena
+
+---
+
+## 🤖 How AI Works
+
+- **Crowd Analysis** — Evaluates 15 stadium zones every 30 seconds
+- **Predictive Modelling** — 30-minute crowd forecasts per zone
+- **Route Optimisation** — Picks paths with lowest congestion
+- **Queue Intelligence** — Recommends fastest facility per category
+- **Natural Language** — Chatbot understands 12+ intent types
+- **Proactive Alerts** — Pushes warnings before zones hit critical capacity
+
+---
+
+## 🛠 Tech Stack
+
+Pure **HTML + CSS + JavaScript** — no frameworks, no build tools, no backend.  
+Font Awesome 6 for icons (CDN).
 
 ---
 
@@ -86,40 +91,23 @@ python3 -m http.server 8080 --directory smart-stadium-assistant
 
 ```
 smart-stadium-assistant/
-├── index.html          # App shell, navigation, page containers
+├── smart-stadium-assistant.html  ← SINGLE BUNDLED FILE (judges use this)
+├── index.html                    ← Multi-file version entry point
+├── deploy.sh                     ← One-command GitHub Pages deploy
 ├── css/
-│   ├── styles.css      # Global styles, layout, utilities
-│   ├── heatmap.css     # Stadium map and zone overlay styles
-│   ├── assistant.css   # Chat UI styles
-│   └── components.css  # Queue, navigation, rewards, dashboard
+│   ├── styles.css
+│   ├── heatmap.css
+│   ├── assistant.css
+│   ├── components.css
+│   └── venue.css
 └── js/
-    ├── data.js         # Central data store, crowd simulation, helpers
-    ├── heatmap.js      # Crowd heatmap rendering and interactions
-    ├── queue.js        # Queue predictor logic and UI
-    ├── navigation.js   # Route planning and navigation UI
-    ├── assistant.js    # AI chatbot engine and UI
-    ├── rewards.js      # Gamification and achievements
-    ├── dashboard.js    # Main dashboard overview
-    └── app.js          # App controller, routing, notifications
+    ├── data.js        — crowd simulation & shared helpers
+    ├── venue.js       — sport/stadium catalogue & onboarding logic
+    ├── heatmap.js     — SVG stadium map
+    ├── queue.js       — queue predictor
+    ├── navigation.js  — route planner
+    ├── assistant.js   — AI chatbot engine
+    ├── rewards.js     — gamification
+    ├── dashboard.js   — main overview
+    └── app.js         — routing, toasts, onboarding flow
 ```
-
----
-
-## 🎨 Tech Stack
-
-- **HTML5** — Semantic structure
-- **CSS3** — Custom properties, Grid, Flexbox, animations
-- **Vanilla JavaScript** — No frameworks, no dependencies
-- **Font Awesome 6** — Icons (CDN)
-
----
-
-## 🔮 Bonus Features Implemented
-
-- ✅ Predictive crowd flow simulation (30-min forecast)
-- ✅ Personalised AI recommendations based on live data
-- ✅ Notification system (banner + toast alerts)
-- ✅ Gamification with points, levels, and achievements
-- ✅ Match Day Rush Mode for peak congestion simulation
-- ✅ Auto-refresh every 30 seconds
-- ✅ Fully responsive (mobile + desktop)
