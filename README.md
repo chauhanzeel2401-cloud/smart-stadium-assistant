@@ -6,12 +6,10 @@
 
 ## ⚡ One-Click Access for Judges
 
-### Option 1 — Open the single HTML file (zero setup, works offline)
-```
-smart-stadium-assistant.html   ← double-click this file in Finder
-```
-No server. No install. No internet needed (except Font Awesome icons).  
-Just double-click **`smart-stadium-assistant.html`** and it opens in your browser instantly.
+### Option 1 — Live URL (one click, no setup)
+🔗 **https://chauhanzeel2401-cloud.github.io/smart-stadium-assistant/**
+
+Click the link — app loads instantly in the browser. No install, no server, nothing.
 
 ---
 
